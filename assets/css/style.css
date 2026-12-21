@@ -59,6 +59,9 @@ body{
 .nav-item:hover{background:#f6f7f9;color:var(--text);}
 .nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
 .nav-item.active .nav-count{color:var(--accent);background:#dbe6f7;}
+.nav-item.nav-child{padding-left:24px;font-size:12.5px;color:var(--text-3);}
+.nav-item.nav-child .nav-label{color:inherit;}
+.nav-item.nav-child.active{color:var(--accent);}
 .nav-count{
   font-size:11px;color:var(--text-3);background:#f1f3f6;
   border-radius:20px;padding:1px 7px;font-variant-numeric:tabular-nums;
@@ -94,6 +97,8 @@ body{
 .page > .overview,
 .page > .group-head,
 .page > .card.span-2{grid-column:1 / -1;}
+/* 经济预测页：图在上、明细表在下，整页单列 */
+.page.single{grid-template-columns:1fr;}
 
 /* ---------------- card ---------------- */
 .card{
@@ -140,6 +145,59 @@ body{
 .range-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
 
 .chart{width:100%;height:340px;padding:0 6px;overflow:hidden;}
+
+/* ---------------- 工业利润：图 13 + 独立表格卡 ---------------- */
+.ind-table-scroll{max-height:380px;overflow-y:auto;padding:0 12px 8px;}
+.ind-table-scroll .ind-table th{
+  position:sticky;top:0;z-index:2;background:#fff;
+  box-shadow:inset 0 -1px 0 var(--border-strong);
+}
+.ind-table-wrap{width:100%;min-width:0;display:flex;flex-direction:column;overflow-x:auto;}
+.ind-table-cap{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-size:11px;color:var(--text-2);padding:2px 2px 8px;flex-wrap:wrap;
+}
+.ind-table-cap .ind-total{color:#a33c33;font-weight:600;font-variant-numeric:tabular-nums;}
+.ind-table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums;}
+.ind-table th{
+  text-align:right;padding:5px 6px;color:#8a919e;font-weight:500;font-size:10.5px;
+  border-bottom:1px solid var(--border-strong);white-space:nowrap;
+}
+.ind-table th:first-child,.ind-table th:nth-child(2){text-align:left;}
+.ind-table td{padding:4px 6px;border-bottom:1px solid #f1f2f5;text-align:right;white-space:nowrap;}
+.ind-table td.it-name{text-align:left;color:var(--text);}
+.ind-table td.it-group{
+  text-align:left;vertical-align:middle;font-weight:600;color:#6b7280;font-size:10.5px;
+  background:#fafbfc;border-right:1px solid #e8ebf0;line-height:1.5;
+}
+.ind-table tr:hover td:not(.it-group){background:#f7f9fc;}
+.it-amt{color:#3a4150;}
+.it-num-cell{padding:4px 4px;}
+.it-bar-cell{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:68px;}
+/* 双向迷你条：中点为零线，正值向右红、负值向左绿，满格占半条轨道 */
+.it-bar{display:inline-block;position:relative;width:32px;height:7px;background:#eef0f4;border-radius:3px;overflow:hidden;flex:0 0 32px;}
+.it-bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#cfd5de;z-index:1;}
+.it-fill{display:block;position:absolute;top:0;bottom:0;}
+.it-num{font-weight:600;min-width:32px;text-align:right;}
+.it-fill.up{left:50%;background:#d64b43;border-radius:0 3px 3px 0;}
+.it-fill.down{right:50%;background:#2e9e6b;border-radius:3px 0 0 3px;}
+.it-num.up{color:#c8362f;}
+.it-num.down{color:#1f8a5b;}
+.it-na{color:#c4c9d2;}
+
+/* 经济预测：图 16 + 明细表（图 17），表格横向滚动、中位数列高亮 */
+.forecast-card .chart{height:400px;}
+.fcst-table-scroll{overflow-x:auto;padding:0 14px 10px;}
+.fcst-table{min-width:1180px;}
+.fcst-table th:first-child,.fcst-table td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #e8ebf0;}
+.fcst-table th:nth-child(2),.fcst-table td:nth-child(2){position:sticky;left:82px;z-index:1;background:#fff;box-shadow:1px 0 0 #e8ebf0;}
+.fcst-table th.fcst-th-med{text-align:right;background:#fbf3f1;color:#a33c33;font-weight:600;}
+.fcst-table td.fcst-med{font-weight:700;color:#a33c33;}
+.fcst-table td.fcst-name{font-weight:600;}
+.fcst-table td.fcst-indent{padding-left:24px;color:#5f6773;font-weight:500;}
+.fcst-table td.fcst-group-cell{position:static;display:table-cell;text-align:left;background:#f5f7fa;color:#8a919e;font-weight:600;font-size:11.5px;padding:7px 14px;}
+.fcst-table td.up{color:#c8362f;}
+.fcst-table td.down{color:#1f8a5b;}
 .card-foot{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:10px 20px 12px;border-top:1px solid #f0f2f5;
@@ -159,6 +217,31 @@ body{
 .mode-btn:hover{background:#f6f7f9;color:var(--text);}
 .mode-btn.active{background:var(--accent);color:#fff;}
 
+/* PMI 指标勾选 */
+.pmi-checks{display:flex;gap:16px;flex-wrap:wrap;padding:6px 16px 0;}
+.pmi-check{
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  font-size:11.5px;color:var(--text-2);user-select:none;
+}
+.pmi-check input{
+  width:13px;height:13px;margin:0;cursor:pointer;accent-color:var(--accent);
+}
+.pmi-check:hover{color:var(--text);}
+.pmi-view-switch{display:inline-flex;gap:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-right:10px;}
+.pmi-view-btn{
+  border:0;background:#fff;color:var(--text-2);font-family:inherit;font-size:11.5px;
+  padding:4px 12px;cursor:pointer;border-right:1px solid var(--border);transition:.14s;
+}
+.pmi-view-btn:last-child{border-right:0;}
+.pmi-view-btn:hover{background:#f6f7fa;color:var(--text);}
+.pmi-view-btn.active{background:var(--accent);color:#fff;}
+.pmi-range-label{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);margin-right:6px;}
+.pmi-select{
+  font-family:inherit;font-size:11.5px;color:var(--text);background:#fff;
+  border:1px solid var(--border);border-radius:5px;padding:3px 8px;cursor:pointer;
+}
+.pmi-select:hover{border-color:var(--border-strong);}
+
 /* ---------------- 情绪总览 ---------------- */
 .overview{
   position:relative;
@@ -171,30 +254,43 @@ body{
   border-radius:var(--radius) 0 8px 0;font-size:11px;
 }
 .ov-left{
-  flex:0 0 208px;display:flex;flex-direction:column;justify-content:center;
+  flex:0 0 50%;min-width:320px;display:flex;flex-direction:column;
   padding-right:24px;border-right:1px solid var(--border);min-width:0;
 }
+.ov-head{display:flex;flex-direction:column;}
 .ov-k{font-size:12px;color:var(--text-3);letter-spacing:.2px;}
-.ov-v{font-size:38px;font-weight:650;line-height:1.1;margin-top:6px;letter-spacing:-1px;}
+.ov-vrow{display:flex;align-items:center;gap:10px;margin-top:4px;}
+.ov-v{font-size:30px;font-weight:650;line-height:1.05;letter-spacing:-1px;}
 .ov-unit{font-size:12px;font-weight:500;color:var(--text-3);margin-left:5px;letter-spacing:0;}
 .ov-tag{
-  align-self:flex-start;margin-top:8px;font-size:11.5px;padding:2px 9px;border-radius:20px;
-  background:#f2f4f8;color:var(--text-2);
+  font-size:11.5px;padding:2px 9px;border-radius:20px;
+  background:#f2f4f8;color:var(--text-2);white-space:nowrap;
 }
-.ov-note{margin-top:10px;font-size:11px;color:var(--text-3);line-height:1.55;}
-.ov-grid{
-  flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));
-  gap:16px 22px;min-width:0;align-content:center;
+.ov-chart{flex:1;min-height:190px;margin-top:10px;width:100%;}
+.ov-note{margin-top:8px;font-size:11px;color:var(--text-3);line-height:1.55;}
+
+.ov-right{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;}
+.ov-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.4;}
+.ov-table th{
+  text-align:left;font-weight:600;color:var(--text-3);font-size:11px;letter-spacing:.5px;
+  padding:0 0 8px 10px;border-bottom:1px solid var(--border-strong);white-space:nowrap;
 }
-.ov-cell{min-width:0;}
-.ov-cell-k{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.ov-cell-v{font-size:17px;font-weight:600;margin-top:2px;line-height:1.2;}
-.ov-cell-u{font-size:11px;font-weight:400;color:var(--text-3);margin-left:1px;}
-.ov-bar{height:4px;border-radius:3px;background:#eef0f4;margin-top:7px;overflow:hidden;}
-.ov-bar-fill{display:block;height:100%;border-radius:3px;background:var(--text-3);transition:width .4s cubic-bezier(.3,.8,.3,1);}
-.ov-cell-p{font-size:11px;color:var(--text-3);margin-top:5px;white-space:nowrap;}
-.ov-cell-p .num{color:var(--text-2);font-weight:600;}
-.ov-cell-p em{font-style:normal;font-size:10.5px;color:#b08968;margin-left:2px;}
+.ov-table th.ov-th-r{text-align:right;padding-right:12px;}
+.ov-table td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.ov-table tbody tr:last-child td{border-bottom:none;}
+.ov-dim{
+  width:76px;text-align:center;color:var(--text-2);font-weight:600;
+  border-right:1px solid var(--border-strong);background:#fafbfc;white-space:nowrap;
+}
+.ov-dim .gd{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+.ov-name{color:var(--text);white-space:nowrap;font-weight:500;}
+.ov-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;padding-right:12px;}
+.ov-val .u{color:var(--text-3);font-weight:400;font-size:10.5px;margin-left:2px;}
+.ov-pctl{width:158px;padding-right:12px;}
+.ov-prow{display:flex;align-items:center;gap:8px;}
+.ov-prow .ov-bar{flex:1;height:5px;border-radius:3px;background:#eef0f4;overflow:hidden;}
+.ov-prow .ov-bar-fill{display:block;height:100%;border-radius:3px;}
+.ov-pnum{flex:0 0 auto;font-size:12px;font-weight:600;min-width:22px;text-align:right;font-variant-numeric:tabular-nums;}
 
 .hot{color:#c8362f;}   .ov-bar-fill.hot{background:#c8362f;}
 .warm{color:#e0913a;}  .ov-bar-fill.warm{background:#e0913a;}
@@ -212,10 +308,169 @@ body{
 .group-head .gh-name{font-size:12.5px;font-weight:600;color:var(--text-2);letter-spacing:2px;}
 .group-head::after{content:"";flex:1;height:1px;background:var(--border);}
 
+/* ---------------- 出口看板：图18 产品×国别矩阵 ---------------- */
+.em-toolbar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:0 20px 10px;
+}
+.em-month-label{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);}
+.em-period{font-size:11.5px;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
+.em-legend{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+  font-size:10.5px;color:var(--text-3);white-space:nowrap;
+}
+.em-lg-bar{
+  width:96px;height:9px;border-radius:4px;border:1px solid #e1e5eb;
+  background:linear-gradient(90deg,
+    rgb(88,136,196) 0%, rgb(166,192,225) 26%, #ffffff 50%,
+    rgb(252,189,190) 74%, rgb(248,105,107) 100%);
+}
+.em-unit{font-size:11px;color:var(--text-3);}
+.em-table-scroll{overflow:visible;max-height:none;padding:0 14px 10px;}
+.em-table{
+  border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;
+  font-size:11.5px;font-variant-numeric:tabular-nums;
+}
+.em-table th{
+  position:sticky;top:0;z-index:2;background:#fff;text-align:right;
+  padding:4px 7px;color:#4e5766;font-weight:600;font-size:11.5px;
+  border-bottom:1px solid var(--border-strong);white-space:nowrap;
+}
+.em-table th.em-th-prod{
+  left:0;z-index:4;text-align:left;width:1%;min-width:84px;white-space:nowrap;color:#2a3240;
+  border-right:1px solid #e8ebf0;font-size:11.5px;
+}
+.em-table td{
+  padding:1px 7px;line-height:1.3;text-align:right;border-bottom:1px solid #f1f2f5;white-space:nowrap;
+}
+.em-table td.em-prod{
+  position:sticky;left:0;z-index:3;text-align:left;width:1%;min-width:84px;white-space:nowrap;
+  background:#fff;color:#141a24;font-weight:600;font-size:11.5px;padding-left:10px;
+  border-right:1px solid #e8ebf0;
+}
+.em-table td.em-val{font-weight:600;}
+.em-table td.up{color:#b3261e;}
+.em-table td.down{color:#1d4f91;}
+.em-table td.em-na{color:#c4c9d2;}
+/* 热力图底色由 JS 内联着色（冷蓝=下降 / 暖红=增长，强色块文字转白）；
+   总出口行/列（十字）用内描边框线 + 加粗 + 略深一档色阶突出 */
+.em-table th.em-th-total{background:#fbf7f3;color:#8a6b58;box-shadow:inset 1px 0 0 #d9c7b8, inset -1px 0 0 #d9c7b8;}
+.em-table td.em-total-col{box-shadow:inset 1px 0 0 #6f7f95, inset -1px 0 0 #6f7f95;}
+.em-table tr.em-total-row td{font-weight:700;border-bottom:none;box-shadow:inset 0 1px 0 #6f7f95, inset 0 -1px 0 #6f7f95;}
+.em-table tr.em-total-row td.em-total-col{box-shadow:inset 1px 0 0 #43546d, inset -1px 0 0 #43546d, inset 0 1px 0 #43546d, inset 0 -1px 0 #43546d;}
+.em-table tr.em-total-row td.em-row-total{background:#eef3f9;color:var(--text);box-shadow:inset 0 1px 0 #6f7f95, inset 0 -1px 0 #6f7f95;}
+.em-table tbody tr:hover td{filter:brightness(.94);}
+.em-table tbody tr:hover td.em-prod{background:#f6f8fb;}
+
+/* ---------------- 出口看板：图19 分产品表（同比 / 拉动 / 占比 + 变化热力） ---------------- */
+.ep-table-scroll{overflow:visible;max-height:none;padding:0 14px 10px;}
+.ep-table{
+  border-collapse:separate;border-spacing:0;width:100%;min-width:0;
+  font-size:11px;font-variant-numeric:tabular-nums;
+}
+.ep-table thead th{
+  position:sticky;top:0;z-index:6;background:#f7f8fb;color:#3b4554;
+  font-weight:600;font-size:10.5px;padding:0 5px;text-align:right;
+  border-bottom:1px solid #dfe3ea;border-right:1px solid #e9ecf1;white-space:nowrap;
+}
+.ep-table thead tr.ep-hr1 th{height:24px;}
+.ep-table thead tr.ep-hr2 th{top:24px;height:22px;font-size:11.5px;color:#2a3240;background:#f4f6f9;}
+.ep-table thead th.ep-group{
+  text-align:center;color:#1a2230;font-size:12px;letter-spacing:.5px;
+  border-bottom:1px solid #cfd6e0;
+}
+.ep-table thead th.ep-th-name{
+  left:0;z-index:8;text-align:left;width:1%;min-width:72px;white-space:nowrap;font-size:11px;
+  color:#141a24;background:#f4f6f9;border-right:1px solid #cfd6e0;
+}
+.ep-table th.ep-gstart,.ep-table td.ep-gstart{border-left:1px solid #cfd6e0;}
+.ep-table td{
+  padding:1px 5px;line-height:1.3;text-align:right;border-bottom:1px solid #eef0f4;
+  border-right:1px solid #f2f4f7;white-space:nowrap;color:#1a1f29;background:#fff;
+}
+.ep-table td.ep-name{
+  position:sticky;left:0;z-index:3;text-align:left;font-weight:600;width:1%;
+  min-width:84px;white-space:nowrap;padding-left:10px;
+  font-size:11px;color:#141a24;border-right:1px solid #e8ebf0;
+}
+/* 单元格文字统一：同一字号字重，不做红字/斜体突出；底色与数据条承担视觉编码 */
+.ep-table td.ep-v{font-weight:500;}
+.ep-table td.ep-chg{font-weight:500;position:relative;overflow:hidden;min-width:62px;}
+/* 变化列数据条：以单元格中线为 0 点，正值向右、负值向左伸出，文字浮于条上方 */
+.ep-table td.ep-chg::after{content:"";position:absolute;left:50%;top:1px;bottom:1px;width:1px;background:#e1e5ec;z-index:0;}
+.ep-bar{position:absolute;top:2px;bottom:2px;}
+.ep-bar-pos{left:50%;border-radius:0 2px 2px 0;background:linear-gradient(90deg,rgba(248,105,107,.62),rgba(248,105,107,.28));}
+.ep-bar-neg{right:50%;border-radius:2px 0 0 2px;background:linear-gradient(270deg,rgba(88,136,196,.62),rgba(88,136,196,.28));}
+.ep-bar-txt{position:relative;z-index:1;}
+/* 图例 */
+.ep-lg-cap{font-size:11px;color:var(--text-3);margin:0 2px;}
+.ep-bar-sample{
+  display:inline-block;width:40px;height:9px;border-radius:3px;margin-left:10px;
+  border:1px solid #e1e5eb;position:relative;
+  background:linear-gradient(90deg,
+    rgba(88,136,196,.62) 0%, rgba(88,136,196,.26) 23%,
+    #fff 24%, #fff 76%,
+    rgba(248,105,107,.26) 77%, rgba(248,105,107,.62) 100%);
+}
+.ep-bar-sample::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#c7cedb;}
+.ep-table tr.ep-total-row td{border-top:1px solid #c3cad6;}
+.ep-table tr.ep-total-row td:not(.ep-chg){background:#fbfcfd;}
+.ep-table tr.ep-total-row td.ep-name{background:#f3f6fa;}
+.ep-table tbody tr:hover td{filter:brightness(.96);}
+.ep-table tbody tr:hover td.ep-name{background:#f6f8fb;}
+
+/* ---------------- 出口看板：图19 + 瀑布图 同排 60/40 ---------------- */
+.card-row{grid-column:1 / -1;display:grid;gap:20px;align-items:stretch;min-width:0;}
+.card-row-60-40{grid-template-columns:minmax(0,3fr) minmax(0,2fr);}
+.card-row > .card{min-width:0;display:flex;flex-direction:column;}
+.wf-card .wf-chart{height:780px;padding:0 2px 4px;}
+.wf-card .card-foot{margin-top:auto;}
+.wf-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.wf-lg-item{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text-2);}
+.wf-lg-dot{display:inline-block;width:10px;height:8px;border-radius:2px;}
+
+/* ---------------- 出口看板：图20 分国别（当月表 + 累计表 并排） ---------------- */
+.ec-tables{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:0 14px 10px;}
+.ec-pane{min-width:0;}
+.ec-pane-head{display:flex;align-items:baseline;gap:8px;padding:2px 2px 8px;flex-wrap:wrap;}
+.ec-pane-title{font-size:12.5px;font-weight:600;color:#1a2230;letter-spacing:.2px;}
+.ec-pane-sub{font-size:11px;color:var(--text-3);}
+.ec-scroll{padding:0;}
+.ec-table{font-size:10.5px;}
+.ec-table thead th{font-size:10px;padding:0 4px;}
+.ec-table thead tr.ep-hr2 th{font-size:10.5px;}
+.ec-table thead th.ep-th-name{font-size:10.5px;min-width:68px;}
+.ec-table td{padding:2px 4px;}
+.ec-table td.ep-name{font-size:10.5px;min-width:68px;padding-left:8px;}
+.ec-table td.ep-chg{min-width:54px;}
+
+/* 出口看板 图21：全球出口增速地图 */
+.map-card .map-chart{height:560px;width:100%;padding:0 6px 6px;}
+.map-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 6px;font-size:11.5px;color:#5d6673;align-items:center;}
+.map-chips-label{color:#8a919e;}
+.map-chip{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border:1px solid #e3e8ef;border-radius:10px;background:#fafbfd;}
+.map-chip-dot{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.08);}
+.map-switch{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);}
+.map-switch .em-label-select{padding:3px 22px 3px 7px;font-size:11.5px;}
+
+/* ---------------- 出口看板占位卡（框架） ---------------- */
+.placeholder-card .card-head{min-height:64px;}
+.placeholder-body{
+  flex:1;min-height:200px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:24px;
+  background:repeating-linear-gradient(135deg,#fafbfc,#fafbfc 10px,#f6f8fa 10px,#f6f8fa 20px);
+  border:1px dashed #dfe3ea;border-radius:8px;margin:14px 18px 4px;
+}
+.placeholder-mark{font-size:34px;color:#c3cad6;line-height:1;}
+.placeholder-text{font-size:12.5px;color:var(--text-3);letter-spacing:.3px;}
+
 /* ---------------- responsive ---------------- */
 @media (max-width:900px){
   .app{flex-direction:column;}
   .page.active{grid-template-columns:1fr;}
+  .card-row-60-40{grid-template-columns:1fr;}
+  .ec-tables{grid-template-columns:1fr;}
   .sidebar{width:100%;flex:none;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border);}
   .nav{flex-direction:row;overflow-x:auto;padding:0 12px 10px;}
   .nav-item{width:auto;white-space:nowrap;}
@@ -230,8 +485,12 @@ body{
   .card-foot{padding:8px 14px 10px;}
   .card-foot .note{display:none;}
   .overview{flex-direction:column;gap:16px;padding:16px 14px 18px;}
-  .ov-left{flex:none;padding:0 0 14px;border-right:none;border-bottom:1px solid var(--border);}
-  .ov-v{font-size:32px;}
-  .ov-grid{grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:14px 16px;}
+  .ov-left{flex:none;min-width:0;padding:0 0 14px;border-right:none;border-bottom:1px solid var(--border);}
+  .ov-v{font-size:26px;}
+  .ov-chart{min-height:180px;}
+  .ov-table{font-size:11px;}
+  .ov-dim{width:54px;}
+  .ov-pctl{width:104px;}
+  .ov-table th,.ov-table td{padding-left:6px;padding-right:6px;}
   .modes{margin-left:0;}
 }

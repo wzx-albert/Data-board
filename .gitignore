@@ -9,3 +9,16 @@
 Thumbs.db
 desktop.ini
 *.log
+
+# Python 编译缓存
+__pycache__/
+*.pyc
+
+# DuckDB 本地数据底座（由脚本重建，不进仓库）
+data/board.duckdb
+
+# 工作助理本地文件 / 原始底稿与备份（不进仓库）
+.workbuddy/
+*.genie
+*.xlsx
+data/*.bak*

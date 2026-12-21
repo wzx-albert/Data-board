@@ -10,7 +10,7 @@
  *   subtitle   副标题（频率 · 口径）
  *   unit       单位，用于数值展示与 tooltip
  *   axisType   'category' 季度/离散期数  |  'time' 日度、月度
- *   series[]   数据系列，key 指向 data/market-data.js 里 series 的键
+ *   series[]   数据系列，key 指向 data/economic-data.js / assets-data.js 里 series 的键
  *              { key, name, type:'line'|'bar', color, stack?, area?, dashed?, width? }
  *   ranges     时间快捷区间 [{ label, periods }]，periods 为显示最近若干期，null=全部
  *   default    默认区间 label
@@ -20,11 +20,19 @@ window.DASHBOARD_CONFIG = {
   title: "宏观与市场指标看板",
 
   pages: [
-    { id: "cn-macro", name: "中国宏观", desc: "经济增长、价格与政策脉络" },
+    { id: "cn-macro", name: "中国宏观", desc: "经济增长、价格与政策脉络",
+      children: [
+        { id: "export", name: "出口看板", desc: "产品×国别、分产品、分国别" },
+        { id: "forecast", name: "经济预测", desc: "2027 年主要机构预测分布 · 预测时间2026/11" }
+      ] },
+    { id: "export", name: "出口看板", desc: "产品×国别、分产品、分国别", parent: "cn-macro",
+      single: true },
     { id: "overseas", name: "海外宏观", desc: "美国及主要经济体增长与结构" },
     { id: "assets",   name: "大类资产", desc: "利率、汇率、权益与商品价格" },
     { id: "sentiment", name: "A股情绪", desc: "量、价、资金、估值、风险溢价五个维度",
-      overview: "sentiment" }
+      overview: "sentiment" },
+    { id: "forecast", name: "经济预测", desc: "2027 年主要机构预测分布 · 预测时间2026/11",
+      parent: "cn-macro", single: true }
   ],
 
   charts: [
@@ -33,12 +41,17 @@ window.DASHBOARD_CONFIG = {
       id: 1,
       page: "cn-macro",
       title: "中国 GDP 不变价当季同比",
-      subtitle: "季度 · 国家统计局口径",
+      subtitle: "季度 · 当季同比及三大需求拉动（支出法）",
       unit: "%",
       axisType: "category",
       axisTickBy: "Q1",
+      statKey: "cn_gdp_yoy",
+      tooltipUnit: false,
       series: [
-        { key: "cn_gdp_yoy", name: "GDP 当季同比", type: "line", color: "red", area: true, width: 2.2 }
+        { key: "cn_contrib_cons", name: "最终消费支出", type: "bar", color: "red",    stack: "c" },
+        { key: "cn_contrib_cap",  name: "资本形成总额", type: "bar", color: "blue",   stack: "c" },
+        { key: "cn_contrib_net",  name: "净出口",       type: "bar", color: "orange", stack: "c" },
+        { key: "cn_gdp_yoy",      name: "GDP 当季同比", type: "line", color: "ink", width: 2.2 }
       ],
       ranges: [
         { label: "5年", periods: 20 },
@@ -46,8 +59,70 @@ window.DASHBOARD_CONFIG = {
         { label: "全部", periods: null }
       ],
       default: "全部",
-      source: "国家统计局 / Wind EDB（M0039354）",
-      channel: "Wind MCP"
+      note: "堆叠柱为三大需求拉动（官方值，加总=GDP 同比）；2015 年及以前 Wind 无拉动分项数据，仅显示 GDP 线",
+      source: "国家统计局 / Wind EDB（M0039354、M6001137、M6001138、M6001139）",
+      channel: "WindPy EDB"
+    },
+
+    /* ---------------------------------------------------------------- 图 14 */
+    {
+      id: 14,
+      order: 1.5,
+      page: "cn-macro",
+      title: "中国 PMI ",
+      subtitle: "月度 · 默认走势图，可切换「季节性」；勾选指标、选时间范围",
+      unit: "%",
+      axisType: "category",
+      dataKey: "pmi_seasonal",
+      years: 10,
+      view: "series",
+      note: "默认展示走势图（最近 10 年），点「季节性」按 1-12 月叠加每年同月；点图例增删某一年，灰虚线为荣枯线 50",
+      source: "国家统计局 / Wind EDB（M0017126、M5207838、M5207831）",
+      channel: "WindPy EDB"
+    },
+
+    /* ---------------------------------------------------------------- 图 13 */
+    {
+      id: 13,
+      page: "cn-macro",
+      title: "工业企业利润增速与正增长行业占比",
+      subtitle: "月度 · 利润总额累计同比与 41 个行业中利润正增长的占比（1-2月合并发布）",
+      unit: "%",
+      axisType: "category",
+      axisTickBy: "-12|-06",
+      statKey: "ind_profit_total",
+      tooltipUnit: true,
+      yAxes: [
+        { unit: "%", scale: true, splitLine: true },
+        { unit: "%", min: 0, max: 100, splitLine: false }
+      ],
+      gridRight: 40,
+      series: [
+        { key: "ind_profit_total",           name: "利润总额同比",   type: "line", color: "ink",  width: 2, connectNulls: true },
+        { key: "ind_profit_positive_share",  name: "正增长行业占比", type: "bar", color: "blue", yAxisIndex: 1, barWidth: "45%" }
+      ],
+      ranges: [
+        { label: "3年", periods: 36 },
+        { label: "5年", periods: 60 },
+        { label: "全部", periods: null }
+      ],
+      default: "5年",
+      note: "左轴为利润总额累计同比，右轴为累计同比为正的行业占比（41 个行业大类，早年按有数据的行业数计算）；2021年2-5月低基数同比明显偏高（83~179%），图中已隐去该时段（底层数据保留）；分行业金额/增速/拉动见右侧表格",
+      source: "国家统计局 / Wind EDB（M0000557 等）",
+      channel: "WindPy EDB"
+    },
+
+    /* ------------------------------------------------- 图 15（工业利润明细表） */
+    {
+      id: 15,
+      order: 13.5,
+      page: "cn-macro",
+      title: "工业企业利润",
+      subtitle: "月度 · 金额 / 增速 / 增速变化 / 拉动（累计值，亿元）",
+      tableOnly: true,
+      note: "按最新一期展示 36 个主要行业，正红负绿；已略去开采辅助、其他采矿、设备修理、废弃资源、其他制造等小类，表格可上下滚动",
+      source: "国家统计局 / Wind EDB（M0000557 等）",
+      channel: "WindPy EDB"
     },
 
     /* ---------------------------------------------------------------- 图 2 */
@@ -97,8 +172,8 @@ window.DASHBOARD_CONFIG = {
         { label: "全部",  periods: null }
       ],
       default: "3年",
-      source: "美国财政部 / 东方财富（Wind 积分不足时的替代源）",
-      channel: "东方财富"
+      source: "美国财政部（Wind EDB 转引）",
+      channel: "Wind EDB"
     },
 
     /* ==================================================================
@@ -112,10 +187,10 @@ window.DASHBOARD_CONFIG = {
       id: 4,
       page: "sentiment",
       group: "量",
-      title: "A股成交额",
-      subtitle: "日度 · 万得全A 成交额，分位看历史活跃度",
-      unit: "亿元",
-      digits: 0,
+      title: "成交额占流通市值比例",
+      subtitle: "日度 · A股成交额 ÷ A股流通市值，反映换手活跃度",
+      unit: "%",
+      digits: 2,
       axisType: "time",
       dataKey: "sent_amt_cap",
       modeToggle: true,
@@ -126,7 +201,7 @@ window.DASHBOARD_CONFIG = {
         { label: "全部", periods: null }
       ],
       default: "3年",
-      source: "Wind · 万得全A(881001.WI) 成交额",
+      source: "Wind · 万得全A(881001.WI) 成交额与流通市值(mkt_cap_ashare)",
       channel: "Wind WSD"
     },
 
@@ -136,7 +211,7 @@ window.DASHBOARD_CONFIG = {
       page: "sentiment",
       group: "量",
       title: "换手率",
-      subtitle: "日度 · 成交额 ÷ 流通市值",
+      subtitle: "日度 · 万得全A 指数换手率",
       unit: "%",
       digits: 2,
       axisType: "time",
@@ -149,8 +224,8 @@ window.DASHBOARD_CONFIG = {
         { label: "全部", periods: null }
       ],
       default: "3年",
-      source: "Wind · 万得全A(881001.WI) 换手率（自由流通口径）",
-      channel: "Wind WSD"
+      source: "Wind EDB Y0136582 · 万得全A指数换手率（官方值）",
+      channel: "Wind EDB"
     },
 
     /* ---------------------------------------------------------------- 图 6 */
@@ -158,12 +233,12 @@ window.DASHBOARD_CONFIG = {
       id: 6,
       page: "sentiment",
       group: "价",
-      title: "上涨家数占比",
-      subtitle: "日度 · 上涨家数 ÷ (上涨 + 下跌) · 数据待补",
+      title: "站上60日线行业占比",
+      subtitle: "日度 · 收盘价 > 60日均线 的申万二级行业数占比",
       unit: "%",
       digits: 1,
       axisType: "time",
-      dataKey: "sent_advance",
+      dataKey: "sent_ma60",
       modeToggle: true,
       ranges: [
         { label: "1年", periods: 250 },
@@ -172,8 +247,8 @@ window.DASHBOARD_CONFIG = {
         { label: "全部", periods: null }
       ],
       default: "3年",
-      source: "待补：Wind EDB 无权限，涨跌家数暂缺稳定历史源",
-      channel: "待补"
+      source: "Wind 申万二级行业指数（124个）自算（收盘价 > MA60）",
+      channel: "Wind"
     },
 
     /* ---------------------------------------------------------------- 图 7 */
@@ -195,8 +270,8 @@ window.DASHBOARD_CONFIG = {
       ],
       default: "3年",
       note: "两融自 2010-03 起",
-      source: "东方财富 · 两融历史（融资买入额）÷ Wind 万得全A 成交额",
-      channel: "东方财富 + Wind WSD"
+      source: "Wind EDB（M0075987 融资买入额）÷ Wind 万得全A 成交额",
+      channel: "WindPy EDB + WSD"
     },
 
     /* ---------------------------------------------------------------- 图 8 */
@@ -218,13 +293,36 @@ window.DASHBOARD_CONFIG = {
       ],
       default: "3年",
       note: "两融自 2010-03 起",
-      source: "东方财富 · 两融历史（融资余额占流通市值比）",
-      channel: "东方财富 + Wind WSD"
+      source: "Wind EDB（M0075990 融资余额）÷ Wind 万得全A 流通市值(mkt_cap_ashare)",
+      channel: "WindPy EDB + WSD"
     },
 
     /* ---------------------------------------------------------------- 图 9 */
     {
       id: 9,
+      page: "sentiment",
+      group: "资金",
+      title: "主动买入占成交金额",
+      subtitle: "日度 · 资金净主动买入额 ÷ A股成交额",
+      unit: "%",
+      digits: 2,
+      axisType: "time",
+      dataKey: "sent_abuy",
+      modeToggle: true,
+      ranges: [
+        { label: "1年", periods: 250 },
+        { label: "3年", periods: 750 },
+        { label: "全部", periods: null }
+      ],
+      default: "3年",
+      note: "净主动买入额自 2010-01 起",
+      source: "Wind EDB（M0062050 资金净主动买入额）÷ Wind 万得全A 成交额",
+      channel: "WindPy EDB"
+    },
+
+    /* ---------------------------------------------------------------- 图 10 */
+    {
+      id: 10,
       page: "sentiment",
       group: "估值",
       title: "全A 市盈率（TTM）",
@@ -245,9 +343,9 @@ window.DASHBOARD_CONFIG = {
       channel: "Wind WSD"
     },
 
-    /* ---------------------------------------------------------------- 图 10 */
+    /* ---------------------------------------------------------------- 图 11 */
     {
-      id: 10,
+      id: 11,
       page: "sentiment",
       group: "估值",
       title: "全A 市净率",
@@ -268,9 +366,9 @@ window.DASHBOARD_CONFIG = {
       channel: "Wind WSD"
     },
 
-    /* ---------------------------------------------------------------- 图 11 */
+    /* ---------------------------------------------------------------- 图 12 */
     {
-      id: 11,
+      id: 12,
       page: "sentiment",
       group: "风险溢价",
       title: "股权风险溢价（EP − 10Y 国债）",
@@ -287,9 +385,102 @@ window.DASHBOARD_CONFIG = {
         { label: "全部", periods: null }
       ],
       default: "5年",
-      note: "分位已做方向反转：数值越高表示越便宜",
+      note: "数值越高 = 股票越便宜；分位已反转（分位越低 = 情绪越冷）",
       source: "Wind · 万得全A 市盈率 TTM 与中债 10 年期国债收益率(S0059749)",
       channel: "Wind WSD"
+    },
+
+    /* -------------------------------------------- 图 16（经济预测散点图） */
+    {
+      id: 16,
+      page: "forecast",
+      order: 16,
+      title: "2027 年主要经济指标预测分布",
+      subtitle: "2027E · 中位数（菱形连线）与 12 家机构预测散点，预测时间2026/11",
+      unit: "%",
+      forecastChart: true,
+      fixedLatest: "2026/11",
+      note: "中位数取 Excel 原表 D 列（未现场重算）；仅展示指定的 10 项年度指标",
+      source: "经济预测.xlsx（sheet 2027E）· 12 家机构预测",
+      channel: "静态快照"
+    },
+
+    /* -------------------------------------------- 图 17（经济预测明细表） */
+    {
+      id: 17,
+      page: "forecast",
+      order: 17,
+      title: "机构预测明细",
+      subtitle: "2027E · 中位数 + 12 家机构，覆盖 Excel 全部预测项（单位随指标）",
+      forecastTable: true,
+      fixedLatest: "2026/11",
+      note: "中位数为原表原值；数值正红负绿，可按列横向滚动",
+      source: "经济预测.xlsx（sheet 2027E）",
+      channel: "静态快照"
+    },
+
+    /* ---------------------------------------------------- 出口看板 */
+    {
+      id: 18, page: "export", order: 18, title: "产品 × 国别",
+      subtitle: "交叉矩阵 · 各产品分国别出口同比（%），总出口行列置前，可切换月份与当月/累计口径",
+      exportMatrix: true, span2: true,
+      source: "海关总署 / 出口国家产品交叉数据库（2611）",
+      channel: "DuckDB 派生",
+      note: "当月=当月出口额/上年同月-1；累计=年初至当月累计出口额/上年同期累计-1；总出口行/列为全口径合计；冷蓝=下降，暖红=增长"
+    },
+    {
+      id: 19, page: "export", order: 19, title: "分产品",
+      subtitle: "月度 · 各产品出口当月同比、同比拉动与占比（最新月占比 / 上月占比 / 变化），可切换月份",
+      exportProductTable: true, rowKey: "export19",
+      source: "海关总署 / 出口国家产品交叉数据库（2611）",
+      channel: "DuckDB 派生",
+      note: "同比=当月出口额/上年同月-1；同比拉动=(当月-上年同月)/上年同月总出口；" +
+        "占比=产品当月出口额/总出口；变化为当月较上月差值（百分点）；红底=提升，蓝底=回落"
+    },
+    {
+      id: "19B", page: "export", order: 19.5, title: "分产品拉动瀑布",
+      subtitle: "月度 · 各产品对出口同比的拉动（pp）逐项累加，可切换月份与当月/累计口径",
+      exportPullWaterfall: true, rowKey: "export19",
+      source: "海关总署 / 出口国家产品交叉数据库（2611）",
+      channel: "DuckDB 派生",
+      note: "红色=正拉动，蓝色=负拉动；排序按所选口径拉动降序；总出口行为对应出口同比；累计口径按年初至当月累计金额计算"
+    },
+    {
+      id: "19C", page: "export", order: 19.8, title: "分产品 · 分国别",
+      subtitle: "月度 · 选择产品后按 17 地区分解其出口：左侧当月表、右侧累计表（同比 / 拉动 / 占比）",
+      exportProductCountryTable: true, span2: true,
+      source: "海关总署 / 出口国家产品交叉数据库（2611）",
+      channel: "DuckDB 派生",
+      note: "所选产品在各地区的同比/拉动/占比；拉动=地区增量/该产品上年同期总出口，占比=地区金额/该产品总出口；" +
+        "累计表按年初至当月金额求和；变化为当月较上月差值（百分点）"
+    },
+    {
+      id: 20, page: "export", order: 20, title: "分国别",
+      subtitle: "月度 · 17 地区 + 总出口，左侧当月表、右侧累计表（同比 / 拉动 / 占比），可切换月份",
+      exportCountryTable: true, span2: true,
+      source: "海关总署 / 出口国家产品交叉数据库（2611）",
+      channel: "DuckDB 派生",
+      note: "当月表按单月出口金额计算，累计表按年初至当月累计金额计算；" +
+        "拉动=地区增量/上年同期总出口；占比=地区金额/总出口；变化为当月较上月差值（百分点）"
+    },
+    {
+      id: "20B", page: "export", order: 20.5, title: "分国别 · 分产品",
+      subtitle: "月度 · 选择国别后按 38 个产品分解其出口：左侧当月表、右侧累计表（同比 / 拉动 / 占比）",
+      exportCountryProductTable: true, span2: true,
+      source: "海关总署 / 出口国家产品交叉数据库（2611）",
+      channel: "DuckDB 派生",
+      note: "所选国别下各产品的同比/拉动/占比；拉动=产品增量/该地区上年同期总出口，" +
+        "占比=产品金额/该地区总出口；累计表按年初至当月金额求和；变化为当月较上月差值（百分点）"
+    },
+    {
+      id: 21, page: "export", order: 21, title: "全球出口增速地图",
+      subtitle: "月度 · 85 国/地区出口同比热力地图（按 17 个地区分组着色），可切换月份与当月/累计口径",
+      exportMap: true, span2: true,
+      source: "海关总署 / 出口国家产品交叉数据库（2611）",
+      channel: "DuckDB 派生",
+      note: "按 17 个地区分组出口同比着色（冷蓝=下降，暖红=增长），同一分组内国家同色；" +
+        "地图含 84 个国家/地区（说明表 85 国口径，塞浦路斯同属欧盟与中东17国，归入欧盟）；" +
+        "中国台湾、中国香港在底图中并入中国区域，其数值以标签单列"
     }
   ]
 };
