@@ -1933,7 +1933,7 @@
   /* 出口看板 图21：全球出口增速地图。
      说明表 84 个国家/地区按 17 个地区分组映射到底图（区域值来自矩阵 matrix / matrixCum）；
      冷蓝=下降、暖红=增长；顶部可切换月份与当月/累计口径；
-     中国台湾、中国香港在底图中并入中国区域，单独以标签列示其数值。 */
+     中国台湾、中国香港在底图中作为中国右下角的标注区域叠加于中国地图之上（不单独列示）。 */
   var mpMonths = new Map();
   var mpModes = new Map();
   var mpLabelModes = new Map(); // group=地区汇总 / all=各国数值 / off=隐藏
@@ -1941,13 +1941,16 @@
     "美国": "United States", "欧盟": "Germany", "东盟": "Indonesia", "中东17国": "Saudi Arabia",
     "日本": "Japan", "韩国": "Korea", "印度": "India", "俄罗斯": "Russia", "澳新": "Australia",
     "墨西哥": "Mexico", "英国": "United Kingdom", "中亚5国": "Kazakhstan", "加拿大": "Canada",
-    "拉美6国": "Brazil", "非洲8国": "Tanzania"
+    "拉美6国": "Brazil", "非洲8国": "Tanzania",
+    "中国台湾": "中国台湾", "中国香港": "中国香港"
   };
   var MAP_ANCHOR_OFFSET = {
     "Germany": [16, 10],
     "Japan": [20, 6],
     "Korea": [-6, -2],
-    "United Kingdom": [-8, 2]
+    "United Kingdom": [-8, 2],
+    "中国台湾": [48, 8],
+    "中国香港": [-24, -18]
   };
   var worldMapReady = false;
 
@@ -2021,28 +2024,28 @@
     var caps = exportMapCaps(md);
     var lmode = mpLabelOf(chart);
     var countries = (EXPORT && EXPORT.mapCountries) || [];
-    var data = [], extra = [];
+    var data = [];
     countries.forEach(function (c) {
       var v = groupVal[c.group];
       if (typeof v !== "number" || !isFinite(v)) return;
-      if (!c.en) { extra.push({ zh: c.zh, group: c.group, v: v }); return; }
-      var anchor = MAP_ANCHORS[c.group] === c.en;
+      var en = c.en || c.zh; // 中国台湾/中国香港：底图叠加要素名直接用中文名
+      var anchor = MAP_ANCHORS[c.group] === en;
       var lab;
       if (lmode === "group") {
         if (anchor) {
           lab = { show: true };
-          if (MAP_ANCHOR_OFFSET[c.en]) lab.offset = MAP_ANCHOR_OFFSET[c.en];
+          if (MAP_ANCHOR_OFFSET[en]) lab.offset = MAP_ANCHOR_OFFSET[en];
         } else lab = null;
       }
       else if (lmode === "all") lab = exportMapLabelStyle(v, caps);
       var item = {
-        name: c.en, value: Number(v.toFixed(2)), zh: c.zh, group: c.group, anchor: anchor,
+        name: en, value: Number(v.toFixed(2)), zh: c.zh, group: c.group, anchor: anchor,
         itemStyle: { areaColor: exportMapColor(v, caps), borderColor: "#ffffff", borderWidth: 0.5 }
       };
       if (lab) item.label = lab;
       data.push(item);
     });
-    return { month: month, mode: mode, lmode: lmode, md: md, caps: caps, data: data, extra: extra };
+    return { month: month, mode: mode, lmode: lmode, md: md, caps: caps, data: data };
   }
 
   function buildExportMapOption(chart) {
@@ -2204,9 +2207,6 @@
     bar.appendChild(unitEl);
     card.appendChild(bar);
 
-    var chips = el("div", "map-chips");
-    card.appendChild(chips);
-
     var chartDiv = el("div", "chart map-chart");
     card.appendChild(chartDiv);
 
@@ -2218,19 +2218,6 @@
       if (lgMax) lgMax.textContent = "+" + Math.round(d.caps.pos) + "%";
       if (unitEl) unitEl.textContent = "单位：% · " + (isCum ? "年初至当月累计出口额同比" : "当月出口额同比") +
         " · 冷蓝=下降，暖红=增长";
-      chips.innerHTML = "";
-      if (d.extra.length) {
-        chips.appendChild(el("span", "map-chips-label", "单列："));
-        d.extra.forEach(function (it) {
-          var chip = el("span", "map-chip");
-          var dot = el("span", "map-chip-dot");
-          dot.style.background = exportMapColor(it.v, d.caps);
-          chip.appendChild(dot);
-          chip.appendChild(el("span", "", it.zh + (it.group !== it.zh ? "（" + it.group + "）" : "") +
-            " " + (it.v > 0 ? "+" : "") + it.v.toFixed(1) + "%"));
-          chips.appendChild(chip);
-        });
-      }
     }
 
     function refreshMap() {

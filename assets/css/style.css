@@ -446,10 +446,6 @@ body{
 
 /* 出口看板 图21：全球出口增速地图 */
 .map-card .map-chart{height:560px;width:100%;padding:0 6px 6px;}
-.map-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 6px;font-size:11.5px;color:#5d6673;align-items:center;}
-.map-chips-label{color:#8a919e;}
-.map-chip{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border:1px solid #e3e8ef;border-radius:10px;background:#fafbfd;}
-.map-chip-dot{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.08);}
 .map-switch{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);}
 .map-switch .em-label-select{padding:3px 22px 3px 7px;font-size:11.5px;}
 
