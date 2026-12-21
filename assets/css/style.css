@@ -34,9 +34,12 @@ body{
   width:212px;flex:0 0 212px;
   background:var(--panel);
   border-right:1px solid var(--border);
-  display:flex;flex-direction:column;
   position:sticky;top:0;height:100vh;
+  overflow:hidden;
+  transition:width .22s ease,flex-basis .22s ease,border-color .22s ease;
 }
+.sidebar-inner{width:212px;height:100%;display:flex;flex-direction:column;min-height:0;}
+.app.nav-collapsed .sidebar{width:0;flex-basis:0;border-right-color:transparent;}
 .brand{display:flex;align-items:center;gap:10px;padding:20px 18px 18px;}
 .brand-mark{
   width:30px;height:30px;border-radius:8px;
@@ -66,11 +69,6 @@ body{
   font-size:11px;color:var(--text-3);background:#f1f3f6;
   border-radius:20px;padding:1px 7px;font-variant-numeric:tabular-nums;
 }
-.sidebar-foot{
-  padding:14px 18px 18px;border-top:1px solid var(--border);
-  font-size:11px;color:var(--text-3);line-height:1.7;
-}
-.foot-list{color:var(--text-3);}
 
 /* ---------------- main ---------------- */
 .main{flex:1;min-width:0;display:flex;flex-direction:column;}
@@ -83,8 +81,18 @@ body{
   position:sticky;top:0;z-index:20;
 }
 .topbar-left{flex:1;min-width:0;}
+.topbar-head{display:flex;align-items:center;gap:10px;min-width:0;}
 .topbar h1{margin:0;font-size:21px;font-weight:650;letter-spacing:-.2px;}
 .topbar p{margin:5px 0 0;font-size:12.5px;color:var(--text-2);}
+.nav-toggle{
+  flex:0 0 auto;width:30px;height:30px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);border-radius:7px;
+  background:#fff;color:var(--text-2);cursor:pointer;
+  transition:background .14s,color .14s,border-color .14s;
+}
+.nav-toggle:hover{background:var(--accent-soft);color:var(--accent);border-color:#cfdcef;}
+.nav-toggle:active{transform:translateY(.5px);}
 .upd{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-2);white-space:nowrap;}
 .upd-dot{width:6px;height:6px;border-radius:50%;background:var(--down);box-shadow:0 0 0 3px rgba(23,131,91,.12);}
 .upd.stale{color:#b5762b;}
@@ -172,19 +180,6 @@ body{
 }
 .ind-table tr:hover td:not(.it-group){background:#f7f9fc;}
 .it-amt{color:#3a4150;}
-.it-num-cell{padding:4px 4px;}
-.it-bar-cell{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:68px;}
-/* 双向迷你条：中点为零线，正值向右红、负值向左绿，满格占半条轨道 */
-.it-bar{display:inline-block;position:relative;width:32px;height:7px;background:#eef0f4;border-radius:3px;overflow:hidden;flex:0 0 32px;}
-.it-bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#cfd5de;z-index:1;}
-.it-fill{display:block;position:absolute;top:0;bottom:0;}
-.it-num{font-weight:600;min-width:32px;text-align:right;}
-.it-fill.up{left:50%;background:#d64b43;border-radius:0 3px 3px 0;}
-.it-fill.down{right:50%;background:#2e9e6b;border-radius:3px 0 0 3px;}
-.it-num.up{color:#c8362f;}
-.it-num.down{color:#1f8a5b;}
-.it-na{color:#c4c9d2;}
-
 /* 经济预测：图 16 + 明细表（图 17），表格横向滚动、中位数列高亮 */
 .forecast-card .chart{height:400px;}
 .fcst-table-scroll{overflow-x:auto;padding:0 14px 10px;}
@@ -417,6 +412,34 @@ body{
 .ep-table tr.ep-total-row td:not(.ep-chg){background:#fbfcfd;}
 .ep-table tr.ep-total-row td.ep-name{background:#f3f6fa;}
 .ep-table tbody tr:hover td{filter:brightness(.96);}
+
+/* ---------------- 图15 工业利润明细表：复用图19 表格样式（半栏紧凑版） ---------------- */
+.ind-table-scroll{padding:0 8px 8px;}
+.ind-ep-table{font-size:10px;}
+.ind-ep-table td{padding:1px 2px;}
+.ind-ep-table thead th{padding:0 2px;}
+.ind-ep-table thead tr.ep-hr2 th{font-size:10px;padding:0 2px;}
+.ind-ep-table thead th.ind-th-group,
+.ind-ep-table thead th.ind-th-name,
+.ind-ep-table thead th.ind-th-amt{
+  text-align:left;width:1%;min-width:0;white-space:nowrap;
+  font-size:10px;color:#141a24;background:#f4f6f9;
+  border-right:1px solid #cfd6e0;padding:0 4px;
+}
+.ind-ep-table thead th.ind-th-amt{text-align:right;color:#2a3240;padding:0 4px 0 3px;}
+.ind-ep-table td.it-group{
+  text-align:left;vertical-align:middle;font-weight:600;color:#6b7280;font-size:9.5px;
+  background:#f7f8fb;border-right:1px solid #e3e7ee;line-height:1.5;padding:2px 4px;
+}
+.ind-ep-table td.it-name{
+  text-align:left;font-weight:500;color:#141a24;padding:1px 3px 1px 4px;
+  background:#fff;border-right:1px solid #e8ebf0;
+}
+.ind-ep-table td.it-amt{color:#2a3240;padding:1px 4px 1px 2px;}
+.ind-ep-table td.ep-chg{min-width:40px;padding:1px 2px;}
+.ind-toolbar{padding:0 2px 6px;}
+.ind-toolbar .ind-legend{margin-left:0;}
+.ind-toolbar .em-unit{margin-left:auto;font-size:10px;}
 .ep-table tbody tr:hover td.ep-name{background:#f6f8fb;}
 
 /* ---------------- 出口看板：图19 + 瀑布图 同排 60/40 ---------------- */
@@ -468,9 +491,11 @@ body{
   .card-row-60-40{grid-template-columns:1fr;}
   .ec-tables{grid-template-columns:1fr;}
   .sidebar{width:100%;flex:none;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border);}
+  .sidebar-inner{width:100%;height:auto;}
+  .app.nav-collapsed .sidebar{width:100%;flex-basis:auto;border-right:none;border-bottom:1px solid var(--border);}
+  .nav-toggle{display:none;}
   .nav{flex-direction:row;overflow-x:auto;padding:0 12px 10px;}
   .nav-item{width:auto;white-space:nowrap;}
-  .sidebar-foot{display:none;}
   .topbar{padding:16px 18px;flex-wrap:wrap;}
   .content{padding:16px 14px 40px;}
   .card-head{flex-wrap:wrap;padding:14px 14px 10px;gap:10px;}

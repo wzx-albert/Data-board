@@ -4,28 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>宏观与市场指标看板</title>
-<link rel="stylesheet" href="assets/css/style.css?v=45">
+<link rel="stylesheet" href="assets/css/style.css?v=53">
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">M</div>
-      <div class="brand-text">
-        <div class="brand-title">指标看板</div>
-        <div class="brand-sub">Macro &amp; Markets</div>
+    <div class="sidebar-inner">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div class="brand-text">
+          <div class="brand-title">指标看板</div>
+          <div class="brand-sub">Macro &amp; Markets</div>
+        </div>
       </div>
+      <nav class="nav" id="nav"></nav>
     </div>
-    <nav class="nav" id="nav"></nav>
-    <div class="sidebar-foot">
-      <div>数据源</div>
-      <div class="foot-list" id="footSources">Wind EDB · BEA · 美国财政部</div>    </div>
   </aside>
 
   <main class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <h1 id="pageTitle">—</h1>
+        <div class="topbar-head">
+          <button type="button" class="nav-toggle" id="navToggle" title="收起菜单" aria-label="收起菜单" aria-expanded="true" aria-controls="nav">
+            <svg width="15" height="15" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 3h11M1.5 7h11M1.5 11h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+          </button>
+          <h1 id="pageTitle">—</h1>
+        </div>
         <p id="pageDesc"></p>
       </div>
       <div class="topbar-right">
@@ -40,13 +44,13 @@
 </div>
 
 <script src="assets/vendor/echarts.min.js"></script>
-<script src="data/economic-data.js?v=20261130111608"></script>
+<script src="data/economic-data.js?v=20261221223620"></script>
 <script src="data/assets-data.js?v=20261130111609"></script>
 <script src="data/sentiment-data.js?v=20261130111720"></script>
 <script src="data/forecast-data.js?v=20261203c"></script>
 <script src="data/world-geo.js?v=2"></script>
 <script src="data/export-data.js?v=20261221i"></script>
-<script src="assets/js/registry.js?v=52"></script>
-<script src="assets/js/app.js?v=72"></script>
+<script src="assets/js/registry.js?v=55"></script>
+<script src="assets/js/app.js?v=80"></script>
 </body>
 </html>

@@ -723,88 +723,157 @@
     return "rgba(" + r + "," + g + "," + b + "," + a + ")";
   }
 
-  /* 工业利润分行业明细表：分组 | 行业 | 金额 | 增速 | 增速变化 | 拉动，共 6 列。
-     分组列按组纵向合并；正红负绿（A股习惯），增速/变动/拉动带迷你色条。 */
+  /* 工业利润分行业明细表（样式对齐图19）：分组 | 行业 | 金额（最新一期，仅一列）|
+     同比 / 拉动 / 占比 三组，每组两列热力格（当月、上月）+ 一列变化数据条。
+     热力色阶按组独立取 92 分位并夹在合理区间；变化条以 0 居中、正红负蓝。 */
   function buildIndTable(t) {
     var wrap = el("div", "ind-table-wrap");
     var cap = el("div", "ind-table-cap");
-    cap.appendChild(el("span", "", "分行业明细 · " + t.date + "（累计值，亿元）"));
+    cap.appendChild(el("span", "", "分行业明细 · " + t.date + "（累计值，亿元）" +
+      (t.prevDate ? " · 较上月 " + t.prevDate : "")));
     cap.appendChild(el("span", "ind-total", "规上工业利润总额 " +
-      (t.total.amt != null ? fmt(t.total.amt, 0) : "—") + " 亿 · 同比 " +
+      (t.total.amt != null ? fmt(t.total.amt, 0) : "—") + " 亿 · 累计同比 " +
       (t.total.yoy != null ? fmt(t.total.yoy, 1) + "%" : "—")));
     wrap.appendChild(cap);
 
-    var table = el("table", "ind-table");
+    var lg = el("div", "em-toolbar ind-toolbar");
+    var lgx = el("span", "em-legend ind-legend");
+    lgx.appendChild(el("span", "ep-lg-cap", "负"));
+    lgx.appendChild(el("span", "em-lg-bar ep-lg-bar"));
+    lgx.appendChild(el("span", "ep-lg-cap", "正"));
+    lgx.appendChild(el("span", "ep-bar-sample"));
+    lgx.appendChild(el("span", "ep-lg-cap", "变化（当月 − 上月）"));
+    lg.appendChild(lgx);
+    lg.appendChild(el("span", "em-unit", "单位：% · 两列数值为热力底色，变化为数据条"));
+    wrap.appendChild(lg);
+
+    var GROUPS = [
+      { key: "yoy",   label: "同比", suffix: "%", dec: 1, barSuffix: "%",
+        heatLim: { pos: [20, 120], neg: [15, 90] }, barLim: [15, 60] },
+      { key: "pull",  label: "拉动", suffix: "%", dec: 1, barSuffix: "%",
+        heatLim: { pos: [0.8, 6], neg: [0.6, 5] }, barLim: [0.5, 4] },
+      { key: "share", label: "占比", suffix: "%", dec: 1, barSuffix: "%",
+        heatLim: { pos: [5, 30], neg: [5, 30] }, barLim: [0.3, 4] }
+    ];
+
+    var table = el("table", "ep-table ind-ep-table");
     var thead = el("thead");
-    var hr = el("tr");
-    ["分组", "行业", "金额", "增速", "增速变化", "拉动"].forEach(function (h) {
-      hr.appendChild(el("th", "", h));
+    var hr1 = el("tr", "ep-hr1");
+    var gth = el("th", "ind-th-group", "分组");
+    gth.rowSpan = 2;
+    hr1.appendChild(gth);
+    var nth = el("th", "ind-th-name", "行业");
+    nth.rowSpan = 2;
+    hr1.appendChild(nth);
+    var ath = el("th", "ind-th-amt", "金额");
+    ath.rowSpan = 2;
+    hr1.appendChild(ath);
+    GROUPS.forEach(function (g, gi) {
+      var th = el("th", "ep-group" + (gi > 0 ? " ep-gstart" : ""), g.label);
+      th.colSpan = 3;
+      hr1.appendChild(th);
     });
-    thead.appendChild(hr);
+    thead.appendChild(hr1);
+    var hr2 = el("tr", "ep-hr2");
+    GROUPS.forEach(function (g, gi) {
+      hr2.appendChild(el("th", "num" + (gi > 0 ? " ep-gstart" : ""), t.date));
+      hr2.appendChild(el("th", "num", t.prevDate || "上月"));
+      hr2.appendChild(el("th", "", "变化"));
+    });
+    thead.appendChild(hr2);
     table.appendChild(thead);
     var tbody = el("tbody");
+    table.appendChild(tbody);
+
+    function p92(arr) {
+      if (!arr.length) return 0;
+      arr.sort(function (a, b) { return a - b; });
+      return arr[Math.max(0, Math.floor((arr.length - 1) * 0.92))];
+    }
+    var heatCap = GROUPS.map(function (g) {
+      var pos = [], neg = [];
+      t.rows.forEach(function (r) {
+        (r[g.key] || []).forEach(function (v) {
+          if (typeof v === "number" && isFinite(v)) { if (v >= 0) pos.push(v); else neg.push(-v); }
+        });
+      });
+      return {
+        pos: Math.max(g.heatLim.pos[0], Math.min(g.heatLim.pos[1], p92(pos) || g.heatLim.pos[0])),
+        neg: Math.max(g.heatLim.neg[0], Math.min(g.heatLim.neg[1], p92(neg) || g.heatLim.neg[0]))
+      };
+    });
+    var barCap = GROUPS.map(function (g) {
+      var arr = [];
+      t.rows.forEach(function (r) {
+        var a = r[g.key] || [];
+        if (typeof a[0] === "number" && typeof a[1] === "number") arr.push(Math.abs(a[0] - a[1]));
+      });
+      var v = (p92(arr) || 0) * 1.5;
+      return Math.max(g.barLim[0], Math.min(g.barLim[1], v || g.barLim[0]));
+    });
+
+    var HOT = [248, 105, 107], COLD = [88, 136, 196];
+    function paintHeat(td, v, gi) {
+      if (v === null || v === undefined || !isFinite(v)) return;
+      var cap = heatCap[gi];
+      var t2 = Math.pow(Math.min(1, Math.abs(v) / (v >= 0 ? cap.pos : cap.neg)), 0.9);
+      var c = v >= 0 ? HOT : COLD;
+      var r = Math.round(255 + (c[0] - 255) * t2);
+      var g2 = Math.round(255 + (c[1] - 255) * t2);
+      var b = Math.round(255 + (c[2] - 255) * t2);
+      td.style.cssText = "background:rgb(" + r + "," + g2 + "," + b + ");" + (t2 >= 0.72 ? "color:#fff;" : "");
+    }
+    function fixed(v, dec) {
+      var s2 = Number(v).toFixed(dec);
+      return /^-0(\.0+)?$/.test(s2) ? s2.slice(1) : s2;
+    }
+    function valCell(v, gi, g, gstart) {
+      var cls = "num ep-v" + (gstart ? " ep-gstart" : "");
+      if (v === null || v === undefined || !isFinite(v)) return el("td", cls, "—");
+      var td = el("td", cls, fixed(v, g.dec) + g.suffix);
+      paintHeat(td, v, gi);
+      return td;
+    }
+    function chgCell(d, gi, g) {
+      if (d === null || d === undefined || !isFinite(d)) return el("td", "num ep-chg", "—");
+      var td = el("td", "num ep-chg");
+      // 0 居中：正数向右伸出、负数向左伸出，满格各占半格
+      var w = Math.max(1, Math.min(100, Math.abs(d) / (barCap[gi] || 1) * 100));
+      var bar = el("span", "ep-bar " + (d >= 0 ? "ep-bar-pos" : "ep-bar-neg"));
+      bar.style.width = (w / 2).toFixed(2) + "%";
+      td.appendChild(bar);
+      td.appendChild(el("span", "ep-bar-txt", fixed(d, 1) + g.barSuffix));
+      td.title = g.label + "变化：" + (d > 0 ? "+" : "") + d.toFixed(2) + g.barSuffix;
+      return td;
+    }
 
     var groups = [];
     t.rows.forEach(function (r) { if (groups.indexOf(r.group) < 0) groups.push(r.group); });
-    function cellVal(v, digits) {
-      return (v === null || v === undefined) ? "—" : Number(v).toFixed(digits === undefined ? 1 : digits);
-    }
-    /* 色条三列各自独立标尺，只在本列内比较：本列最大绝对值 = 满格。
-       旧写法三列共用固定系数 ×4（要 25 才画满），拉动列最大 9.54 只到 38%。 */
-    function colMax(key) {
-      var m = 0;
-      t.rows.forEach(function (r) {
-        var v = r[key];
-        if (v !== null && v !== undefined && isFinite(v)) m = Math.max(m, Math.abs(v));
-      });
-      return m;
-    }
-    var barScale = {
-      rate: colMax("rate"),
-      rateChg: colMax("rateChg"),
-      pull: colMax("pull")
-    };
-    function barCell(v, max) {
-      // 注意：flex 必须放在 td 内层的 div 上。若直接给 td 设 display:flex，
-      // 浏览器会把整行 td 当作非表格单元格塞进一个匿名单元格，三列会塌成竖排。
-      var td = el("td", "it-num-cell");
-      var box = el("div", "it-bar-cell");
-      if (v === null || v === undefined) {
-        box.appendChild(el("span", "it-na", "—"));
-      } else {
-        var bar = el("span", "it-bar");
-        var fill = el("i", "it-fill " + (v >= 0 ? "up" : "down"));
-        // 以中点为零：正值从中点向右、负值从中点向左，满格占半条轨道。
-        var pct = max > 0 ? Math.min(100, Math.abs(v) / max * 100) : 0;
-        if (v !== 0) pct = Math.max(4, pct);
-        fill.style.width = (pct / 2) + "%";
-        bar.appendChild(fill);
-        box.appendChild(bar);
-        box.appendChild(el("span", "it-num num " + (v >= 0 ? "up" : "down"),
-          (v > 0 ? "+" : "") + Number(v).toFixed(1)));
-      }
-      td.appendChild(box);
-      return td;
-    }
-    groups.forEach(function (g) {
-      var rows = t.rows.filter(function (r) { return r.group === g; });
+    groups.forEach(function (gp) {
+      var rows = t.rows.filter(function (r) { return r.group === gp; });
       rows.forEach(function (r, ri) {
         var tr = el("tr");
         // 分组列：每组只在首行输出一次，纵向合并整个分组
         if (ri === 0) {
-          var gc = el("td", "it-group", g);
+          var gc = el("td", "it-group", gp);
           gc.rowSpan = rows.length;
           tr.appendChild(gc);
         }
         tr.appendChild(el("td", "it-name", r.short || r.name));
-        tr.appendChild(el("td", "it-amt num", cellVal(r.amt, 0)));
-        tr.appendChild(barCell(r.rate, barScale.rate));
-        tr.appendChild(barCell(r.rateChg, barScale.rateChg));
-        tr.appendChild(barCell(r.pull, barScale.pull));
+        tr.appendChild(el("td", "num it-amt", r.amt == null ? "—" : fmt(r.amt, 0)));
+        GROUPS.forEach(function (g, gi) {
+          var a = r[g.key] || [];
+          var cur = a[0], prev = a[1];
+          var gs = gi > 0;
+          tr.appendChild(valCell(cur, gi, g, gs));
+          tr.appendChild(valCell(prev, gi, g, false));
+          var d = (typeof cur === "number" && isFinite(cur) &&
+                   typeof prev === "number" && isFinite(prev)) ? cur - prev : null;
+          tr.appendChild(chgCell(d, gi, g));
+        });
         tbody.appendChild(tr);
       });
     });
-    table.appendChild(tbody);
     wrap.appendChild(table);
     return wrap;
   }
@@ -2970,6 +3039,38 @@
     if (upd) upd.classList.toggle("stale", stale);
   }
 
+  /* ------------------------- 侧边栏收起/展开 ------------------------- */
+  function initNavToggle() {
+    var app = document.querySelector(".app");
+    var btn = document.getElementById("navToggle");
+    if (!app || !btn) return;
+    var KEY = "board.navCollapsed";
+    function apply(collapsed, persist) {
+      app.classList.toggle("nav-collapsed", collapsed);
+      var tip = collapsed ? "展开菜单" : "收起菜单";
+      btn.title = tip;
+      if (btn.setAttribute) {
+        btn.setAttribute("aria-label", tip);
+        btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      }
+      if (persist) {
+        try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+      }
+    }
+    var saved = false;
+    try { saved = localStorage.getItem(KEY) === "1"; } catch (e) {}
+    apply(saved, false);
+    btn.addEventListener("click", function () {
+      apply(!app.classList.contains("nav-collapsed"), true);
+      // 过渡结束后主动 resize 一次（ResizeObserver 也会随宽度变化触发）
+      setTimeout(function () {
+        instances.forEach(function (inst) {
+          if (inst && inst.resize) inst.resize();
+        });
+      }, 260);
+    });
+  }
+
   /* ------------------------------- boot ------------------------------- */
   function boot() {
     if (!window.echarts || (!window.ECONOMIC_DATA && !window.ASSETS_DATA)) {
@@ -2980,6 +3081,7 @@
 
     document.title = CFG.title;
 
+    initNavToggle();
     renderPages();
 
     window.addEventListener("hashchange", function () {
