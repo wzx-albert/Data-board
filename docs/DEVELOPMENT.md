@@ -1,6 +1,8 @@
 # 开发与维护
 
-## 目录结构
+> **当前有效链路（2026-12-22 精简后）**：「刷新看板」= `python scripts/refresh.py`（需 Wind 终端开着），6 步串行：`etl.py` → `build_industry.py` → `build_data.py` → `build_assets.py` → `update_daily.py` → `.probe/smoke.js`。数据底座为 DuckDB 两表架构（`metrics` + `series`），单一信息源为 `data/source/*_codes.json` 与 `metric_catalog.json`；新增/重建数据域用 `import_*.py` + `etl_spec.py` + `create_views.py`。文中涉及的 `quarters.json`、`merge_quarters.py`、`wind_fetch.py`、`sentiment.json` 等旧链路文件已删除，相关章节仅作历史存档，以本提示与 `scripts/refresh.py` 为准。
+
+## 目录结构（当前有效部分）
 
 ```
 index.html                 页面骨架
@@ -11,10 +13,14 @@ assets/vendor/echarts.min.js
 data/economic-data.js      宏观数据（由脚本生成，勿手改）
 data/assets-data.js        大类资产日频数据（由脚本生成，勿手改）
 data/sentiment-data.js     A股情绪数据（由脚本生成，勿手改）
-data/source/quarters.json  ★ 季度数据存量（GDP 及分项），只追加不重取
-scripts/build_data.py      生成 economic-data.js（季度宏观）
+data/board.duckdb          ★ DuckDB 数据底座（metrics + series 两表，不进仓库）
+scripts/refresh.py         ★ 全站一键刷新（6 步串行，失败即中止）
+scripts/etl.py             ★ 元数据驱动的增量取数（WindPy → DuckDB）
+scripts/etl_spec.py        从 data/source/*_codes.json 回填 metrics 取数规格
+scripts/create_views.py    维护 DBeaver 宽表视图
+scripts/build_data.py      生成 economic-data.js（中国/海外宏观）
 scripts/build_assets.py    生成 assets-data.js（大类资产日频）
-scripts/merge_quarters.py  把新季度并入存量
+scripts/update_daily.py    A股情绪一键更新（含 sent.* 写回）
 ```
 
 ## 页面结构

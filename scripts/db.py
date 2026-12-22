@@ -16,7 +16,7 @@
   增量 upsert 覆盖同日值，全量校准覆盖历史修订。
 - **有值必有元数据**：所有脚本统一走 db.upsert/upsert_many 写数，写入前
   自动把缺失的 metric 注册进 metrics（按前缀推断基础属性）。人工补充的
-  中文名等在 data/source/metric_catalog.json，由 migrate_schema.py 灌入；
+  中文名等在 data/source/metric_catalog.json，由 etl_spec.py 回填；
   日常如需修改，直接在 DBeaver 里编辑 metrics 表即可（表是唯一真相）。
 
 数据文件：data/board.duckdb（单文件、本地、程序可读；不进网页，网页仍读

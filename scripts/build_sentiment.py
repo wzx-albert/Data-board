@@ -2,24 +2,8 @@
 """
 构建 data/sentiment-data.js（A 股情绪板块数据）
 
-原料：data/source/sentiment.json
-    {
-      "meta": {"source": "...", "start": "2005-01-04", "end": "..."},
-      "dates": ["2005-01-04", ...],                  # 交易日，升序
-      "raw": {
-        "amount":        [...],   # A股成交额（元）
-        "mktcap_total":  [...],   # A股总市值（元）
-        "mktcap_float":  [...],   # A股流通市值（元）
-        "turnover":      [...],   # 换手率（%，可直接给，也可为空由脚本算）
-        "adv":           [...],   # 上涨家数
-        "dec":           [...],   # 下跌家数
-        "pe":            [...],   # 全A 市盈率 TTM（倍）
-        "pb":            [...],   # 全A 市净率（倍）
-        "y10":           [...],   # 10 年期国债收益率（%）
-        "margin_buy":    [...],   # 融资买入额（元）
-        "margin_bal":    [...]    # 融资余额（元）
-      }
-    }
+原料：DuckDB 原始序列（wind.* / bond.y10 / margin.* / active.* / sw2.* / ma60.*），
+   由 scripts/etl.py 维护；派生指标值、历史分位与温度写回 sent.*，再生成前端 JS。
 
 输出 data/sentiment-data.js:
     window.SENTIMENT_DATA = { meta, dates, series{key: {label,unit,values,pctl,...}}, summary }
@@ -41,7 +25,6 @@ from datetime import date, datetime, timedelta
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "data", "sentiment-data.js")
-SRC = os.path.join(BASE, "data", "source", "sentiment.json")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import db
 
@@ -354,17 +337,11 @@ def bump_cache():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="A股情绪：从 DuckDB 读原始 → 算指标/分位 → 写回 DB → 生成前端 JS")
     ap.add_argument("--demo", action="store_true", help="用占位序列（不写库，仅页面评审）")
-    ap.add_argument("--json", action="store_true", help="兼容旧链路：从 data/source/sentiment.json 读（仍写库）")
     a = ap.parse_args()
 
     if a.demo:
         print("[demo] 使用占位序列，不写数据库")
         build(demo_source(), demo=True)
-    elif a.json:
-        if not os.path.exists(SRC):
-            raise SystemExit("缺少 %s" % SRC)
-        print("[source] 从 sentiment.json 读取（兼容模式）")
-        build(json.load(open(SRC, encoding="utf-8")))
     else:
         print("[source] 从 DuckDB 读取原始序列")
         build(load_from_db())

@@ -1,6 +1,8 @@
 # 数据来源与取数通道
 
-## 1. 三条取数通道（2026-11-23 实测）
+> **当前有效链路（2026-12-22 精简后）**：全部取数统一走 WindPy（`w.edb` / `w.wsd`）→ `python scripts/etl.py` → DuckDB `data/board.duckdb` → `python scripts/refresh.py` 重建前端 JS。东财 HTTP、Wind Excel 插件公式、`wind_fetch.py` 及旧 `fetch_*.py` 已退出链路并清理。下文旧通道记录仅作历史参考。
+
+## 1. 三条取数通道（2026-11-23 实测，历史记录）
 
 | 通道 | 状态 | 可取内容 | 备注 |
 |---|---|---|---|

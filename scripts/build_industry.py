@@ -53,7 +53,7 @@ def main():
 
     dates = sorted(d for d in S.get("industry.total.yoy", {}) if d >= MIN_DATE)
     if not dates:
-        sys.exit("库中无 industry.total.yoy 数据，请先运行 fetch_industry.py --full")
+        sys.exit("库中无 industry.total.yoy 数据，请先运行 python scripts/etl.py --metric 'industry.*' --full")
 
     total_yoy = [S["industry.total.yoy"][d] for d in dates]
     labels = [d[:7] for d in dates]

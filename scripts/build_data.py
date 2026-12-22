@@ -5,7 +5,7 @@
 ------------------
 季度序列（中国 GDP 及三大需求拉动、美国 GDP 及分项）
    唯一数据源是 DuckDB 的 gdp.* 序列（data/board.duckdb），脚本只读不联网。
-   Wind 取数 → scripts/fetch_cn_contrib.py 等写入 gdp.* → 本脚本构建前端数据。
+   Wind 取数 → scripts/etl.py 写入 gdp.* → 本脚本构建前端数据。
    新增季度序列只要进了 DuckDB，本脚本自动纳入，无需改 json。
 
 （10Y 美债等日频资产数据已迁至 scripts/build_assets.py → data/assets-data.js）
@@ -793,7 +793,7 @@ def load_quarters():
     缺失期留 None（如 cn_contrib_* 早期无值）。
     """
     if not os.path.exists(DBPATH):
-        sys.exit(f"缺少数据库文件：{DBPATH}，请先跑 scripts/init_db.py")
+        sys.exit(f"缺少数据库文件：{DBPATH}，请先运行 python scripts/etl.py --full 建库取数")
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import db
     con = db.connect()
