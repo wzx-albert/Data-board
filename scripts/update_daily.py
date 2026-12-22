@@ -14,12 +14,11 @@
         从 DuckDB 读原始 → 算 9 个情绪指标及分位 → 写回 sent.* → 生成 data/sentiment-data.js
 
 数据全部落在 DuckDB：原始在 wind.*/bond.*/margin.*/active.*/ma60.*，
-派生的 9 指标值/分位/温度在 sent.*。旧的 fetch_*.py / build_sentiment_source.py /
-sentiment.json 已退出链路，仅作历史参考（--json 可临时兼容）。
+派生的 9 指标值/分位/温度在 sent.*。
 
 取数结束日期自动取最近交易日，全量重拉覆盖写回，无需手动改日期、无需 Excel。
-仍保持独立触发：只有用户明确说「更新情绪指数 / 更新A股情绪」才跑本脚本，
-日常 etl.py 不带本链路（sent.* 的 fetch_channel=derive，etl.py 不会去 Wind 取它）。
+「刷新看板」已包含本链路；仅用户说「更新情绪指数 / 更新A股情绪」时可单独跑本脚本。
+日常 etl.py 不带本链路（sent.* 的 fetch_channel='sent'，ETL 明确跳过）。
 """
 import os
 import subprocess

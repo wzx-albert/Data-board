@@ -11,17 +11,14 @@
 分位口径：全历史分位（自数据起点，扩展窗口），0-100。
 用法：
     python scripts/build_sentiment.py           # 读真实原料
-    python scripts/build_sentiment.py --demo    # 原料缺失时生成占位序列（页面上会标注示例）
 """
-import argparse
 import bisect
 import json
 import math
 import os
-import random
 import re
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "data", "sentiment-data.js")
@@ -74,72 +71,13 @@ def safe_get(d, k, n):
     return v[:n]
 
 
-# ------------------------------ 演示数据 ------------------------------
-def demo_source(n_years=21):
-    """生成 2005-2026 的占位序列，仅用于页面评审，页面上会明确标注"""
-    rnd = random.Random(20261120)
-    start = date(2005, 1, 4)
-    end = date(2026, 11, 20)
-    days, cur = [], start
-    while cur <= end:
-        if cur.weekday() < 5:
-            days.append(cur.isoformat())
-        cur += timedelta(days=1)
-    n = len(days)
-
-    # 用几条慢周期正弦 + 噪声模拟牛熊
-    def wave(i, period, amp, base, phase=0.0):
-        return base + amp * math.sin(2 * math.pi * i / period + phase)
-
-    amount, cap_t, cap_f, turn, adv, dec, pe, pb, y10, mbuy, mbal = ([] for _ in range(11))
-    pe_v, pb_v = 22.0, 2.2
-    cap = 3.0e12
-    for i in range(n):
-        cycle = wave(i, 1450, 0.55, 1.0) + wave(i, 320, 0.12, 0.0, 1.2)
-        cycle = max(0.35, cycle + rnd.gauss(0, 0.03))
-        cap = cap * (1 + 0.00055 * (cycle - 1) * 6 + rnd.gauss(0, 0.006))
-        tr = max(0.7, wave(i, 900, 1.1, 2.1) * (0.6 + 0.7 * cycle) + rnd.gauss(0, 0.22))
-        amt = cap * tr / 100 * rnd.uniform(0.92, 1.08)
-        pe_v = max(11.0, min(78.0, pe_v * (1 + 0.0009 * (cycle - 1) * 8) + rnd.gauss(0, 0.05)))
-        pb_v = max(1.2, min(7.5, pb_v * (1 + 0.0008 * (cycle - 1) * 8) + rnd.gauss(0, 0.008)))
-        yld = max(1.6, min(5.2, wave(i, 2100, 1.0, 3.3, 2.0) + rnd.gauss(0, 0.015)))
-        pct_up = max(0.03, min(0.97, 0.5 + 0.34 * (cycle - 1) * 1.6 + rnd.gauss(0, 0.09)))
-        total = 5200
-        up = int(total * pct_up)
-        amount.append(amt)
-        cap_t.append(cap)
-        cap_f.append(cap * 0.78)
-        turn.append(amt / (cap * 0.78) * 100)
-        adv.append(up)
-        dec.append(total - up)
-        pe.append(pe_v)
-        pb.append(pb_v)
-        y10.append(yld)
-        mbuy.append(amt * max(0.02, min(0.16, 0.055 + 0.05 * (cycle - 1))) * rnd.uniform(0.9, 1.1))
-        mbal.append(cap * max(0.005, min(0.055, 0.016 + 0.014 * (cycle - 1))) * rnd.uniform(0.95, 1.05))
-
-    return {
-        "meta": {"source": "占位序列（demo）", "start": days[0], "end": days[-1], "demo": True},
-        "dates": days,
-        "raw": {
-            "amount": amount, "mktcap_total": cap_t, "mktcap_float": cap_f,
-            "turnover": turn, "adv": adv, "dec": dec, "pe": pe, "pb": pb,
-            "y10": y10, "margin_buy": mbuy, "margin_bal": mbal,
-        },
-    }
-
-
 # ------------------------------ 写回数据库 ------------------------------
 # 前端 key → DB metric（去掉 sent_ 前缀换成 sent.）
-def write_to_db(dates, values, pctl, temp, write_db=True):
+def write_to_db(dates, values, pctl, temp):
     """把 9 个情绪指标的值/分位 + 情绪温度写入 DuckDB series（sent.*）。
 
     分位是全历史扩展窗口，每次全量覆盖（先删该批指标再写），保证与 JS 一致。
-    demo 模式不写库。
     """
-    if not write_db:
-        print("[db] demo 模式，跳过写库")
-        return 0
     con = db.connect()
     records = []
     for key, label, unit, group, digits, invert in SPECS:
@@ -158,7 +96,7 @@ def write_to_db(dates, values, pctl, temp, write_db=True):
 
 
 def load_from_db():
-    """从 DuckDB 读原始序列，组装成 build() 需要的 src 结构（替代 sentiment.json）。"""
+    """从 DuckDB 读原始序列，组装成 build() 需要的 src 结构。"""
     con = db.connect()
     sm = lambda m: dict(db.read_series(con, m))
     amount = sm("wind.amount")
@@ -199,7 +137,7 @@ def load_from_db():
 
 
 # ------------------------------ 主流程 ------------------------------
-def build(src, demo=False):
+def build(src):
     dates = src["dates"]
     n = len(dates)
     raw = src.get("raw") or {}
@@ -286,14 +224,13 @@ def build(src, demo=False):
 
     avg = round(sum(pcts_for_avg) / len(pcts_for_avg), 1) if pcts_for_avg else None
 
-    # 写回数据库：9 指标值 + 9 分位 + 情绪温度（demo 模式跳过）
+    # 写回数据库：9 指标值 + 9 分位 + 情绪温度
     pctl_map = {k: series[k]["pctl"] for k, *_ in SPECS}
-    write_to_db(dates, values, pctl_map, temp, write_db=not demo)
+    write_to_db(dates, values, pctl_map, temp)
 
     payload = {
         "meta": {
             "generatedAt": date.today().isoformat(),
-            "demo": bool(src.get("meta", {}).get("demo")),
             "source": src.get("meta", {}).get("source", ""),
             "start": dates[0] if n else "",
             "end": dates[-1] if n else "",
@@ -335,13 +272,5 @@ def bump_cache():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="A股情绪：从 DuckDB 读原始 → 算指标/分位 → 写回 DB → 生成前端 JS")
-    ap.add_argument("--demo", action="store_true", help="用占位序列（不写库，仅页面评审）")
-    a = ap.parse_args()
-
-    if a.demo:
-        print("[demo] 使用占位序列，不写数据库")
-        build(demo_source(), demo=True)
-    else:
-        print("[source] 从 DuckDB 读取原始序列")
-        build(load_from_db())
+    print("[source] 从 DuckDB 读取原始序列")
+    build(load_from_db())

@@ -5529,9 +5529,6 @@
     if (!SENT || !SENT.summary || !SENT.summary.items || !SENT.summary.items.length) return null;
     var sum = SENT.summary;
     var box = el("section", "overview");
-    if (SENT.meta && SENT.meta.demo) {
-      box.appendChild(el("div", "ov-demo", "示例数据 · 仅用于版式预览，不代表真实行情"));
-    }
 
     // 左：情绪温度 · 分位均值 图
     var left = el("div", "ov-left");
