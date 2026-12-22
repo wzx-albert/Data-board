@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-"""用 WindPy 取美国 GDP 分项 G 代码，对齐 quarters.json 并更新"""
+"""【DEPRECATED 2026-11-27】取数已统一到 scripts/etl.py（元数据驱动，支持全量/增量/指定指标）。本脚本仅作历史参考，勿用于日常更新。
+【已废弃 2026-11-25】季度数据源已改为 DuckDB gdp.*，不再写 quarters.json。
+美国 GDP 分项如需更新，请改为直连入库（参照 fetch_cn_contrib.py）。
+本脚本仅保留作历史参考，请勿在新流程中使用。
+
+用 WindPy 取美国 GDP 分项 G 代码，对齐 quarters.json 并更新"""
 import json, os, sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

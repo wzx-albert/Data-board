@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
 """
+【已废弃 2026-11-25】季度数据源已改为 DuckDB gdp.*，不再写 quarters.json。
+新增/更新季度序列请用对应 fetch_*.py 直连入库，再跑 build_data.py。
+本脚本仅保留作历史参考，请勿在新流程中使用。
+
 把 Wind 新取到的季度数据合并进 data/source/quarters.json
 
 日常流程：

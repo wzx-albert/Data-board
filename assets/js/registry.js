@@ -23,12 +23,12 @@ window.DASHBOARD_CONFIG = {
     { id: "cn-macro", name: "中国宏观", desc: "经济增长、价格与政策脉络",
       children: [
         { id: "industry", name: "工业利润", desc: "工业企业利润增速与分行业明细" },
-        { id: "inflation", name: "中国通胀", desc: "CPI 分项当月环比与物价走势" },
+        { id: "inflation", name: "中国通胀", desc: "CPI / PPI 分项环比与物价走势" },
         { id: "export", name: "出口看板", desc: "产品×国别、分产品、分国别" },
         { id: "forecast", name: "经济预测", desc: "2027 年主要机构预测分布 · 预测时间2026/11" }
       ] },
     { id: "industry", name: "工业利润", desc: "工业企业利润增速与 35 个行业利润明细", parent: "cn-macro" },
-    { id: "inflation", name: "中国通胀", desc: "CPI 分项当月环比与物价走势", parent: "cn-macro" },
+    { id: "inflation", name: "中国通胀", desc: "CPI / PPI 分项环比与物价走势", parent: "cn-macro" },
     { id: "export", name: "出口看板", desc: "产品×国别、分产品、分国别", parent: "cn-macro",
       single: true },
     { id: "overseas", name: "海外宏观", desc: "美国及主要经济体增长与结构" },
@@ -40,10 +40,39 @@ window.DASHBOARD_CONFIG = {
   ],
 
   charts: [
+    /* ---------------------------------------------------------------- 图 31 */
+    {
+      id: 31,
+      order: 0,
+      page: "cn-macro",
+      title: "重点经济数据",
+      subtitle: "月度同比热力表，按 GDP / 生产 / 内需 / 外贸 / 物价 / 金融 / 财政分组",
+      macroHeat: true,
+      span2: true,
+      note: "底色=数值热力（红涨蓝跌，全表共用色阶）；「相比上月」为 0 居中数据条（pp，GDP 当季行不适用）；" +
+        "地产销售当月同比 = 商品房销售面积累计值差分出当月值后算同比；出口 2 月为累计同比、3–12 月为当月同比",
+      source: "国家统计局 / Wind EDB（cn.* 中国经济月度、CPI、PPI、GDP）",
+      channel: "WindPy EDB"
+    },
+
+    /* ---------------------------------------------------------------- 图 32 */
+    {
+      id: 32,
+      order: 0.5,
+      page: "cn-macro",
+      title: "重点经济数据 · 近 6 期走势",
+      subtitle: "生产 / 消费 / 投资 / 地产 / 出口 / 物价 / 金融 / 财政，各指标近 6 期当月或累计同比（%）",
+      trendGrid: true,
+      span2: true,
+      source: "国家统计局 / Wind EDB（cn.* 中国经济月度、CPI、PPI）",
+      note: "折线末端箭头+数值为最新一期；垂直细线连至 0 轴；全图共用左侧 Y 轴刻度"
+    },
+
     /* ---------------------------------------------------------------- 图 1 */
     {
       id: 1,
       page: "cn-macro",
+      rowKey: "gdpRow",
       title: "中国 GDP 不变价当季同比",
       subtitle: "季度 · 当季同比及三大需求拉动（支出法）",
       unit: "%",
@@ -68,20 +97,50 @@ window.DASHBOARD_CONFIG = {
       channel: "WindPy EDB"
     },
 
+    /* ---------------------------------------------------------------- 图 34 */
+    {
+      id: 34,
+      order: 1.1,
+      page: "cn-macro",
+      rowKey: "gdpRow",
+      title: "投资 · 消费 · 出口季度同比",
+      subtitle: "季度 · 带标记点（%）",
+      unit: "%",
+      quarterDemand: true,
+      source: "国家统计局 / 海关总署 / Wind EDB（M0000273、M0001440、M0001428、M0043623）",
+      channel: "DuckDB 派生",
+      note: "投资取 3/6/9/12 月累计同比；社零 Q1 用累计、Q2–Q4 用当月增速均值；出口用累计金额按季度做差算当季同比"
+    },
+
     /* ---------------------------------------------------------------- 图 14 */
     {
       id: 14,
       order: 1.5,
       page: "cn-macro",
+      rowKey: "pmiRow",
       title: "中国 PMI ",
       subtitle: "月度 · 默认走势图，可切换「季节性」；勾选指标、选时间范围",
       unit: "%",
       axisType: "category",
       dataKey: "pmi_seasonal",
-      years: 10,
+      years: 5,
       view: "series",
-      note: "默认展示走势图（最近 10 年），点「季节性」按 1-12 月叠加每年同月；点图例增删某一年，灰虚线为荣枯线 50",
+      note: "默认展示走势图（最近 5 年），点「季节性」按 1-12 月叠加每年同月；点图例增删某一年，灰虚线为荣枯线 50",
       source: "国家统计局 / Wind EDB（M0017126、M5207838、M5207831）",
+      channel: "WindPy EDB"
+    },
+
+    /* ---------------------------------------------------------------- 图 33 */
+    {
+      id: 33,
+      order: 1.6,
+      page: "cn-macro",
+      rowKey: "pmiRow",
+      title: "制造业 PMI 分项 · 近两月对比",
+      subtitle: "13 个分项最近两个月对比（柱顶标数值，灰蓝=上月、红=当月，重点分项加粗）",
+      unit: "点",
+      pmiSubBar: true,
+      source: "国家统计局 / Wind EDB（13 个制造业 PMI 分项，如 M0017127 生产、M0017128 新订单）",
       channel: "WindPy EDB"
     },
 
@@ -124,8 +183,23 @@ window.DASHBOARD_CONFIG = {
       title: "工业企业利润",
       subtitle: "月度 · 金额 + 同比 / 拉动 / 占比（所选月份、上月及变化，累计口径）",
       tableOnly: true,
-      note: "展示 35 个主要行业，可切换月份；正红负蓝；两列数值为热力底色，变化为数据条（当月 − 上月）；占比 = 行业累计利润 ÷ 规上工业利润总额；已略去开采辅助、其他采矿、设备修理、废弃资源、其他制造等小类",
+      note: "展示 36 个主要行业，大类与顺序同图 26",
       source: "国家统计局 / Wind EDB（M0000557 等）",
+      channel: "WindPy EDB"
+    },
+
+    /* ------------------------------------------------- 图 35（工业增加值分组热力表） */
+    {
+      id: 35,
+      order: 14,
+      page: "industry",
+      title: "规模以上工业企业工业增加值",
+      subtitle: "月度同比热力表 · 可切换当月 / 累计，按五大类分组展示过去 12 个月（不含 1 月）",
+      industryVaHeat: true,
+      span2: true,
+      note: "底色=数值热力（红涨蓝跌，全表共用色阶）；最右「相比上月」为 0 居中数据条（pp）；" +
+        "不含 1 月；2 月不发布当月同比，当月口径下 2 月沿用累计同比；展示 36 个主要行业，大类与顺序同图 26",
+      source: "国家统计局 / Wind EDB（中国工业.xlsx，41 行业 × 当月/累计同比）",
       channel: "WindPy EDB"
     },
 
@@ -524,6 +598,51 @@ window.DASHBOARD_CONFIG = {
       channel: "WindPy EDB",
       note: "下拉可按「总量与主要分类 / 八大类」切换分项；曲线为该分项当月同比历史，" +
         "虚线为 0 轴；核心CPI 自 2013-01、食品烟酒及在外餐饮/其他用品及服务自 2016-01 起有数据"
+    },
+    {
+      id: 26, page: "inflation", order: 26, title: "PPI 环比：近 3 个月",
+      subtitle: "月度 · 总体 + 36 个主要工业行业当月环比（%）+ 较上月变化（pp），按大类分组",
+      ppiTable: true, rowKey: "ppi26",
+      source: "国家统计局 / Wind EDB（84 个代码）",
+      channel: "WindPy EDB",
+      note: "环比均为 %（行业 = Wind「上月=100」指数 - 100，总体 M0049160 直接为 %）；" +
+        "36 个主要行业同图 15，按大类分组、最新月在左；" +
+        "热力底色=环比（红涨蓝跌），条形=变化(pp)（红右蓝左，封顶 3pp）"
+    },
+    {
+      id: 27, page: "inflation", order: 27, title: "PPI 分行业环比：近两个月",
+      subtitle: "月度 · 36 个主要行业竖版环比折线，左侧大类 + 行业名，顺序同图 26",
+      ppiLine: true, rowKey: "ppi26",
+      source: "国家统计局 / Wind EDB（84 个代码）",
+      channel: "WindPy EDB",
+      note: "蓝线=上月环比、红线=当月环比；行业按大类与图 26 同序自上而下排列（不含总体），" +
+        "悬停显示行业全称、所属大类、两个月数值及变化（pp）；行业环比 = Wind「上月=100」指数 - 100"
+    },
+    {
+      id: 28, page: "inflation", order: 28, title: "PPI 同比：当月 / 上月 / 变化",
+      subtitle: "月度 · 总体 + 36 个主要工业行业同比（%），可切换月份，按大类分组",
+      ppiYoyTable: true, rowKey: "ppi28",
+      source: "国家统计局 / Wind EDB（84 个代码）",
+      channel: "WindPy EDB",
+      note: "口径同图 26（总体 + 36 个主要行业，按大类分组）；当月/上月共用红蓝热力色阶（红涨蓝跌），" +
+        "变化=当月同比−上月同比，用 0 居中条形图（红右蓝左，封顶 3pp）；月份可选 1996-10 起"
+    },
+    {
+      id: 29, page: "inflation", order: 29, title: "PPI 分项同比走势",
+      subtitle: "月度 · 单选总体或主要行业查看同比历史（自该项有数据首月起，可拖动缩放）",
+      ppiYoyHistory: true, rowKey: "ppi28",
+      source: "国家统计局 / Wind EDB（84 个代码）",
+      channel: "WindPy EDB",
+      note: "下拉按大类选择总体或 36 个主要行业；红线为该分项当月同比历史，虚线为 0 轴，可拖动缩放；" +
+        "部分行业 2002-04 或 2013-08 起有数据"
+    },
+    {
+      id: 30, page: "inflation", order: 30, title: "分行业 PPI 拉动瀑布",
+      subtitle: "月度 · 36 个主要行业按大类顺序横排（同图 28），逐项累加至总体 PPI 同比",
+      ppiPull: true, span2: true,
+      source: "国家统计局 / Wind EDB（PPI 同比 + 工业企业营业收入）",
+      channel: "WindPy EDB",
+      note: "权重=去年同月累计收入占比；拉动=行业同比×权重(pp)；其他=总体同比−36项合计；1月无收入"
     }
   ]
 };

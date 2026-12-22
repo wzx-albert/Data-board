@@ -1,0 +1,384 @@
+{
+  "note": "中国 PPI：总体 + 41 个工业行业的当月同比（%）与当月环比（%）。来源：中国PPI.xlsx / 中国PPI2.xlsx（2026-12-22 导出）。指标：ppi.<key>.yoy / ppi.<key>.mom，domain=中国通胀，频率 monthly。环比口径：41 个行业 Wind 返回「上月=100」指数，取数规格 val_offset=-100 换算为环比 %（指数-100）；总体环比 M0049160 Wind 直接返回百分比（%）故 mom_offset=0。开采专业及辅助性活动：同比用 Wind「开采辅助活动」Y4322764（2014-01起），环比用 H4812613（2020-01起）。",
+  "items": [
+    {
+      "key": "total",
+      "name": "总体",
+      "short": "总体",
+      "yoy_code": "M0001227",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0049160",
+      "mom_start": "2002-01-01",
+      "mom_offset": 0
+    },
+    {
+      "key": "coal",
+      "name": "煤炭开采和洗选业",
+      "short": "煤炭开采",
+      "yoy_code": "M0001314",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096756",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "oil",
+      "name": "石油和天然气开采业",
+      "short": "油气开采",
+      "yoy_code": "M0001315",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096757",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "iron_ore",
+      "name": "黑色金属矿采选业",
+      "short": "黑色矿采选",
+      "yoy_code": "M0001316",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096758",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "nf_ore",
+      "name": "有色金属矿采选业",
+      "short": "有色矿采选",
+      "yoy_code": "M0001317",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096759",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "nm_ore",
+      "name": "非金属矿采选业",
+      "short": "非金属矿采选",
+      "yoy_code": "M0001318",
+      "yoy_start": "2002-03-01",
+      "mom_code": "M0096760",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "mining_aux",
+      "name": "开采专业及辅助性活动",
+      "short": "开采辅助",
+      "yoy_code": "Y4322764",
+      "yoy_start": "2014-01-01",
+      "mom_code": "H4812613",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "agri_food",
+      "name": "农副食品加工业",
+      "short": "农副食品",
+      "yoy_code": "M0001320",
+      "yoy_start": "2002-04-01",
+      "mom_code": "M0096762",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "food",
+      "name": "食品制造业",
+      "short": "食品制造",
+      "yoy_code": "M0001321",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096763",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "beverage",
+      "name": "酒、饮料和精制茶制造业",
+      "short": "酒饮料茶",
+      "yoy_code": "M0001322",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096764",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "tobacco",
+      "name": "烟草制品业",
+      "short": "烟草制品",
+      "yoy_code": "M0001323",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096765",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "textile",
+      "name": "纺织业",
+      "short": "纺织业",
+      "yoy_code": "M0001324",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096766",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "apparel",
+      "name": "纺织服装、服饰业",
+      "short": "纺织服装",
+      "yoy_code": "M0001325",
+      "yoy_start": "2002-04-01",
+      "mom_code": "M0096767",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "leather",
+      "name": "皮革、毛皮、羽毛及其制品和制鞋业",
+      "short": "皮革制鞋",
+      "yoy_code": "M0001326",
+      "yoy_start": "1996-10-01",
+      "mom_code": "V0631155",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "wood",
+      "name": "木材加工和木、竹、藤、棕、草制品业",
+      "short": "木材加工",
+      "yoy_code": "M0001327",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096769",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "furniture",
+      "name": "家具制造业",
+      "short": "家具制造",
+      "yoy_code": "M0001328",
+      "yoy_start": "1996-10-01",
+      "mom_code": "J5592399",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "paper",
+      "name": "造纸和纸制品业",
+      "short": "造纸",
+      "yoy_code": "M0001329",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096771",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "printing",
+      "name": "印刷业和记录媒介的复制",
+      "short": "印刷",
+      "yoy_code": "M0001330",
+      "yoy_start": "2002-04-01",
+      "mom_code": "M0096772",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "cultural",
+      "name": "文教、工美、体育和娱乐用品制造业",
+      "short": "文教工美",
+      "yoy_code": "M0001331",
+      "yoy_start": "1996-10-01",
+      "mom_code": "C1350763",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "oil_proc",
+      "name": "石油、煤炭及其他燃料加工业",
+      "short": "石油煤炭加工",
+      "yoy_code": "M0001332",
+      "yoy_start": "1999-01-01",
+      "mom_code": "M0096774",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "chem",
+      "name": "化学原料和化学制品制造业",
+      "short": "化学原料",
+      "yoy_code": "M0001333",
+      "yoy_start": "2002-04-01",
+      "mom_code": "M0096775",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "pharma",
+      "name": "医药制造业",
+      "short": "医药制造",
+      "yoy_code": "M0001334",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096776",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "chem_fiber",
+      "name": "化学纤维制造业",
+      "short": "化纤制造",
+      "yoy_code": "M0001335",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096777",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "rubber",
+      "name": "橡胶和塑料制品业",
+      "short": "橡胶塑料",
+      "yoy_code": "M0096833",
+      "yoy_start": "2013-08-01",
+      "mom_code": "M0096832",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "nm_prod",
+      "name": "非金属矿物制品业",
+      "short": "非金属制品",
+      "yoy_code": "M0001338",
+      "yoy_start": "2002-04-01",
+      "mom_code": "M0096778",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "steel",
+      "name": "黑色金属冶炼和压延加工业",
+      "short": "黑色冶炼",
+      "yoy_code": "M0001339",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096779",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "nonferrous",
+      "name": "有色金属冶炼和压延加工业",
+      "short": "有色冶炼",
+      "yoy_code": "M0001340",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096780",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "metal_prod",
+      "name": "金属制品业",
+      "short": "金属制品",
+      "yoy_code": "M0001341",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096781",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "gen_equip",
+      "name": "通用设备制造业",
+      "short": "通用设备",
+      "yoy_code": "M0001342",
+      "yoy_start": "2002-04-01",
+      "mom_code": "M0096782",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "spec_equip",
+      "name": "专用设备制造业",
+      "short": "专用设备",
+      "yoy_code": "M0001343",
+      "yoy_start": "2002-04-01",
+      "mom_code": "M0096783",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "auto",
+      "name": "汽车制造业",
+      "short": "汽车制造",
+      "yoy_code": "M0096839",
+      "yoy_start": "2013-08-01",
+      "mom_code": "M0096838",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "transport",
+      "name": "铁路、船舶、航空航天和其他运输设备制造业",
+      "short": "运输设备",
+      "yoy_code": "M0001344",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096784",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "electric",
+      "name": "电气机械和器材制造业",
+      "short": "电气机械",
+      "yoy_code": "M0001345",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096785",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "electronic",
+      "name": "计算机、通信和其他电子设备制造业",
+      "short": "电子设备",
+      "yoy_code": "M0001346",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096786",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "instrument",
+      "name": "仪器仪表制造业",
+      "short": "仪器仪表",
+      "yoy_code": "M0001347",
+      "yoy_start": "1996-10-01",
+      "mom_code": "X9985041",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "other_mfg",
+      "name": "其他制造业",
+      "short": "其他制造",
+      "yoy_code": "M0001348",
+      "yoy_start": "1999-01-01",
+      "mom_code": "N9883734",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "recycle",
+      "name": "废弃资源综合利用业",
+      "short": "废弃资源",
+      "yoy_code": "M0001349",
+      "yoy_start": "2003-01-01",
+      "mom_code": "Y8376281",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "repair",
+      "name": "金属制品、机械和设备修理业",
+      "short": "设备修理",
+      "yoy_code": "M0265933",
+      "yoy_start": "2014-01-01",
+      "mom_code": "K5613452",
+      "mom_start": "2020-01-01"
+    },
+    {
+      "key": "power",
+      "name": "电力、热力生产和供应业",
+      "short": "电力热力",
+      "yoy_code": "M0001350",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096790",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "gas",
+      "name": "燃气生产和供应业",
+      "short": "燃气",
+      "yoy_code": "M0001351",
+      "yoy_start": "2002-04-01",
+      "mom_code": "M0096791",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "water",
+      "name": "水的生产和供应业",
+      "short": "供水",
+      "yoy_code": "M0001352",
+      "yoy_start": "1996-10-01",
+      "mom_code": "M0096792",
+      "mom_start": "2013-08-01"
+    },
+    {
+      "key": "other_mine",
+      "name": "其他采矿业",
+      "short": "其他采矿",
+      "yoy_code": "M0001319",
+      "yoy_start": "2006-01-01",
+      "mom_code": "K7764335",
+      "mom_start": "2026-01-01"
+    }
+  ]
+}

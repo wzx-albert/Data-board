@@ -36,19 +36,23 @@ import math
 import os
 import random
 import re
+import sys
 from datetime import date, datetime, timedelta
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "data", "sentiment-data.js")
 SRC = os.path.join(BASE, "data", "source", "sentiment.json")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import db
 
 # 指标定义：key, 名称, 单位, 维度, 小数位, 是否反向（分位越高代表情绪越低）
 SPECS = [
-    ("sent_amt_cap",  "A股成交额",             "亿元", "量",  0, False),
+    ("sent_amt_cap",  "成交额 / 流通市值",     "%",  "量",   2, False),
     ("sent_turnover", "换手率",                "%",  "量",   2, False),
-    ("sent_advance",  "上涨家数占比",          "%",  "价",   1, False),
+    ("sent_ma60",     "站上60日线占比",        "%",  "价",   1, False),
     ("sent_mbuy",     "融资买入 / 成交额",     "%",  "资金", 2, False),
     ("sent_mbal",     "融资余额 / 流通市值",   "%",  "资金", 2, False),
+    ("sent_abuy",     "主动买入 / 成交金额",   "%",  "资金", 2, False),
     ("sent_pe",       "全A 市盈率 TTM",        "倍", "估值", 2, False),
     ("sent_pb",       "全A 市净率",            "倍", "估值", 2, False),
     ("sent_erp",      "EP − 10Y 国债",         "%",  "风险溢价", 2, True),
@@ -142,6 +146,75 @@ def demo_source(n_years=21):
     }
 
 
+# ------------------------------ 写回数据库 ------------------------------
+# 前端 key → DB metric（去掉 sent_ 前缀换成 sent.）
+def write_to_db(dates, values, pctl, temp, write_db=True):
+    """把 9 个情绪指标的值/分位 + 情绪温度写入 DuckDB series（sent.*）。
+
+    分位是全历史扩展窗口，每次全量覆盖（先删该批指标再写），保证与 JS 一致。
+    demo 模式不写库。
+    """
+    if not write_db:
+        print("[db] demo 模式，跳过写库")
+        return 0
+    con = db.connect()
+    records = []
+    for key, label, unit, group, digits, invert in SPECS:
+        mk = "sent." + key.replace("sent_", "")
+        pk = "sent.pctl." + key.replace("sent_", "")
+        records += [(mk, d, v) for d, v in zip(dates, values[key])]
+        records += [(pk, d, v) for d, v in zip(dates, pctl[key])]
+    records += [("sent.temp", d, v) for d, v in zip(dates, temp)]
+    # 全量覆盖：先清旧值，避免历史分位重算后残留
+    con.execute("DELETE FROM series WHERE metric LIKE 'sent.%'")
+    n = db.upsert_many(con, records)
+    con.execute("CHECKPOINT")
+    con.close()
+    print("[db] 写入 sent.* %d 行（9 指标值 + 9 分位 + 情绪温度，%d 点）" % (n, len(dates)))
+    return n
+
+
+def load_from_db():
+    """从 DuckDB 读原始序列，组装成 build() 需要的 src 结构（替代 sentiment.json）。"""
+    con = db.connect()
+    sm = lambda m: dict(db.read_series(con, m))
+    amount = sm("wind.amount")
+    cap_f, cap_t = sm("wind.mktcap_float"), sm("wind.mktcap_total")
+    turn, pe, pb = sm("wind.turnover"), sm("wind.pe"), sm("wind.pb")
+    idx, y10 = sm("wind.index_close"), sm("bond.y10")
+    mbal, mbuy = sm("margin.rzye"), sm("margin.rzmre")
+    abuy, ma60 = sm("active.net_active_buy"), sm("ma60.pct")
+    con.close()
+
+    dates = sorted(amount)   # 以 Wind 交易日为主轴
+    g = lambda d, m: m.get(d)
+    r0 = lambda v: None if v is None else round(v)
+    r2 = lambda v: None if v is None else round(v, 2)
+    r4 = lambda v: None if v is None else round(v, 4)
+
+    raw = {
+        "amount": [r0(g(d, amount)) for d in dates],
+        "mktcap_total": [r0(g(d, cap_t)) for d in dates],
+        "mktcap_float": [r0(g(d, cap_f)) for d in dates],
+        "turnover": [r4(g(d, turn)) for d in dates],
+        "ma60_breadth": [r4(g(d, ma60)) for d in dates],
+        "pe": [r4(g(d, pe)) for d in dates],
+        "pb": [r4(g(d, pb)) for d in dates],
+        "index_close": [r2(g(d, idx)) for d in dates],
+        "y10": [r4(g(d, y10)) for d in dates],
+        "margin_buy": [r0(g(d, mbuy)) for d in dates],
+        "margin_bal": [r0(g(d, mbal)) for d in dates],
+        "margin_bal_float_ratio": [
+            r4(g(d, mbal) / g(d, cap_f) * 100) if g(d, mbal) and g(d, cap_f) else None
+            for d in dates
+        ],
+        "net_active_buy": [g(d, abuy) for d in dates],
+    }
+    meta_src = ("DuckDB series: wind.* / bond.y10 / margin.rzye / margin.rzmre / "
+                "active.net_active_buy / ma60.pct")
+    return {"meta": {"source": meta_src}, "dates": dates, "raw": raw}
+
+
 # ------------------------------ 主流程 ------------------------------
 def build(src, demo=False):
     dates = src["dates"]
@@ -150,37 +223,38 @@ def build(src, demo=False):
     g = lambda k: safe_get(raw, k, n)
 
     amount, cap_t, cap_f = g("amount"), g("mktcap_total"), g("mktcap_float")
-    turn_in, adv, dec = g("turnover"), g("adv"), g("dec")
+    turn_in = g("turnover")
+    ma60_breadth = g("ma60_breadth")   # 站上60日线行业占比（%），申万二级行业指数自算
     pe, pb, y10 = g("pe"), g("pb"), g("y10")
     mbuy, mbal = g("margin_buy"), g("margin_bal")
     mbal_r_in = g("margin_bal_float_ratio")
+    idx_close = g("index_close")
+    abuy = g("net_active_buy")   # 亿元（Wind EDB M0062050）
 
-    # 总市值缺失时用流通市值兜底（分母口径会在 meta 里标注）
-    if all(v is None for v in cap_t):
-        cap_t = cap_f
+    # 成交额 / 流通市值（%）：分母用流通市值 cap_f；流通市值缺失时用总市值 cap_t 兜底
+    cap_den = cap_f if any(v is not None for v in cap_f) else cap_t
 
     # 衍生指标
-    amt_cap = [round(amount[i] / 1e8, 1) if amount[i] is not None else None for i in range(n)]
+    # 成交额 / 流通市值（%）：amount、cap_den 单位均为元
+    amt_cap = [div(amount[i], cap_den[i], 100) for i in range(n)]
 
-    turnover = []
-    for i in range(n):
-        if turn_in[i] not in (None, 0):
-            turnover.append(round(turn_in[i], 4))
-        else:
-            turnover.append(div(amount[i], cap_f[i], 100))
+    # 换手率：EDB Y0136582 全历史稳定，缺失即留空（卡片取最后有效点），
+    # 不再用「成交额/流通市值」兜底——两者口径不同，兜底会造成假值。
+    turnover = [None if v is None else round(v, 4) for v in turn_in]
 
-    advance = []
-    for i in range(n):
-        a, d = adv[i], dec[i]
-        advance.append(round(a / (a + d) * 100, 2) if (a is not None and d is not None and (a + d) > 0) else None)
+    # 站上60日线行业占比（%）：申万二级行业指数自算，已按日期对齐
+    advance = [None if v is None else round(v, 2) for v in ma60_breadth]
 
     mbuy_r = [div(mbuy[i], amount[i], 100) for i in range(n)]
     mbal_r = []
     for i in range(n):
         if mbal_r_in[i] not in (None, 0):
-            mbal_r.append(round(mbal_r_in[i], 4))     # 东财官方口径：占流通市值
+            mbal_r.append(round(mbal_r_in[i], 4))     # Wind 融资余额÷Wind流通市值，自算占流通市值比
         else:
             mbal_r.append(div(mbal[i], cap_f[i], 100))
+
+    # 主动买入 / 成交金额（%）：净主动买入额(亿元) × 1e8 / 成交额(元) × 100
+    abuy_r = [div(abuy[i] * 1e8 if abuy[i] is not None else None, amount[i], 100) for i in range(n)]
 
     # EP − 10Y：EP = 100 / PE，与国债收益率同为百分数，直接相减
     erp = []
@@ -191,8 +265,9 @@ def build(src, demo=False):
             erp.append(round(100.0 / pe[i] - y10[i], 3))
 
     values = {
-        "sent_amt_cap": amt_cap, "sent_turnover": turnover, "sent_advance": advance,
-        "sent_mbuy": mbuy_r, "sent_mbal": mbal_r, "sent_pe": pe, "sent_pb": pb, "sent_erp": erp,
+        "sent_amt_cap": amt_cap, "sent_turnover": turnover, "sent_ma60": advance,
+        "sent_mbuy": mbuy_r, "sent_mbal": mbal_r, "sent_abuy": abuy_r,
+        "sent_pe": pe, "sent_pb": pb, "sent_erp": erp,
     }
 
     series = {}
@@ -202,12 +277,14 @@ def build(src, demo=False):
         vals = values[key]
         vals = [round(v, 4) if isinstance(v, (int, float)) else v for v in vals]
         values[key] = vals
-        pctl = pct_series(vals)
+        raw_pctl = pct_series(vals)
+        # 反向指标（如 ERP）：分位统一为「分位越高情绪越高」口径，取 100 - 原始分位
+        pctl = [None if p is None else (round(100 - p, 1) if invert else p) for p in raw_pctl]
         series[key] = {
             "label": label, "unit": unit, "group": group, "digits": digits,
             "invert": invert, "values": vals, "pctl": pctl,
         }
-        # 汇总用最后一个有效点
+        # 汇总用最后一个有效点（pctl 已是统一口径分位）
         last_v = last_p = None
         for i in range(n - 1, -1, -1):
             if vals[i] is not None and pctl[i] is not None:
@@ -216,9 +293,19 @@ def build(src, demo=False):
         items.append({"key": key, "label": label, "unit": unit, "group": group,
                       "digits": digits, "value": last_v, "pctl": last_p})
         if last_p is not None:
-            pcts_for_avg.append(100 - last_p if invert else last_p)
+            pcts_for_avg.append(last_p)
+
+    # 情绪温度日度序列：每个交易日取各指标「统一口径分位」的算术平均（缺失指标跳过）
+    temp = []
+    for i in range(n):
+        row = [series[k]["pctl"][i] for k, *_ in SPECS if series[k]["pctl"][i] is not None]
+        temp.append(round(sum(row) / len(row), 1) if row else None)
 
     avg = round(sum(pcts_for_avg) / len(pcts_for_avg), 1) if pcts_for_avg else None
+
+    # 写回数据库：9 指标值 + 9 分位 + 情绪温度（demo 模式跳过）
+    pctl_map = {k: series[k]["pctl"] for k, *_ in SPECS}
+    write_to_db(dates, values, pctl_map, temp, write_db=not demo)
 
     payload = {
         "meta": {
@@ -232,7 +319,9 @@ def build(src, demo=False):
         },
         "dates": dates,
         "series": series,
-        "summary": {"avg": avg, "items": items},
+        "index": {"label": "万得全A", "unit": "点",
+                  "values": [round(v, 2) if isinstance(v, (int, float)) else v for v in idx_close]},
+        "summary": {"avg": avg, "items": items, "temp": temp},
     }
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -263,14 +352,19 @@ def bump_cache():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--demo", action="store_true", help="原料缺失时用占位序列")
+    ap = argparse.ArgumentParser(description="A股情绪：从 DuckDB 读原始 → 算指标/分位 → 写回 DB → 生成前端 JS")
+    ap.add_argument("--demo", action="store_true", help="用占位序列（不写库，仅页面评审）")
+    ap.add_argument("--json", action="store_true", help="兼容旧链路：从 data/source/sentiment.json 读（仍写库）")
     a = ap.parse_args()
 
-    if os.path.exists(SRC):
-        build(json.load(open(SRC, encoding="utf-8")))
-    elif a.demo:
-        print("[demo] 未找到 data/source/sentiment.json，使用占位序列")
+    if a.demo:
+        print("[demo] 使用占位序列，不写数据库")
         build(demo_source(), demo=True)
+    elif a.json:
+        if not os.path.exists(SRC):
+            raise SystemExit("缺少 %s" % SRC)
+        print("[source] 从 sentiment.json 读取（兼容模式）")
+        build(json.load(open(SRC, encoding="utf-8")))
     else:
-        raise SystemExit(f"缺少原料文件：{SRC}\n（可加 --demo 生成占位序列先看页面）")
+        print("[source] 从 DuckDB 读取原始序列")
+        build(load_from_db())

@@ -1,0 +1,380 @@
+{
+  "note": "规模以上工业企业工业增加值：41 个行业大类 × 当月同比/累计同比（%）。来源：Wind数据源/中国工业.xlsx（2026-12-22 导出，230 个月度截面 2006-02~2026-11，天然不含 1 月，2 月当月同比为空、需用累计替代）。指标：iva.<key>.mom / iva.<key>.cum，domain=中国工业，频率 monthly，w.edb / overlap=1m。",
+  "excel": "Wind数据源/中国工业.xlsx",
+  "items": [
+    {
+      "key": "coal",
+      "name": "煤炭开采和洗选业",
+      "short": "煤炭开采",
+      "group": "上游原料",
+      "mom_code": "M0000020",
+      "cum_code": "M0000021",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "oil",
+      "name": "石油和天然气开采业",
+      "short": "油气开采",
+      "group": "上游原料",
+      "mom_code": "M0000022",
+      "cum_code": "M0000023",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "iron_ore",
+      "name": "黑色金属矿采选业",
+      "short": "黑色矿采选",
+      "group": "上游原料",
+      "mom_code": "M0000024",
+      "cum_code": "M0000025",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "nf_ore",
+      "name": "有色金属矿采选业",
+      "short": "有色矿采选",
+      "group": "上游原料",
+      "mom_code": "M0000026",
+      "cum_code": "M0000027",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "nm_ore",
+      "name": "非金属矿采选业",
+      "short": "非金属矿采选",
+      "group": "上游原料",
+      "mom_code": "M0000028",
+      "cum_code": "M0000029",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "mining_aux",
+      "name": "开采专业及辅助性活动",
+      "short": "开采辅助",
+      "group": "上游原料",
+      "mom_code": "M0068059",
+      "cum_code": "M0068060",
+      "full_start": "2012-01-01",
+      "hideInTable": true
+    },
+    {
+      "key": "other_mine",
+      "name": "其他采矿业",
+      "short": "其他采矿",
+      "group": "上游原料",
+      "mom_code": "M0000030",
+      "cum_code": "M0000031",
+      "full_start": "2006-01-01",
+      "hideInTable": true
+    },
+    {
+      "key": "agri_food",
+      "name": "农副食品加工业",
+      "short": "农副食品",
+      "group": "下游消费",
+      "mom_code": "M0000032",
+      "cum_code": "M0000033",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "food",
+      "name": "食品制造业",
+      "short": "食品制造",
+      "group": "下游消费",
+      "mom_code": "M0000034",
+      "cum_code": "M0000035",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "beverage",
+      "name": "酒、饮料和精制茶制造业",
+      "short": "酒饮料茶",
+      "group": "下游消费",
+      "mom_code": "M0000036",
+      "cum_code": "M0000037",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "tobacco",
+      "name": "烟草制品业",
+      "short": "烟草制品",
+      "group": "下游消费",
+      "mom_code": "M0000038",
+      "cum_code": "M0000039",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "textile",
+      "name": "纺织业",
+      "short": "纺织业",
+      "group": "下游消费",
+      "mom_code": "M0000040",
+      "cum_code": "M0000041",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "apparel",
+      "name": "纺织服装、服饰业",
+      "short": "纺织服装",
+      "group": "下游消费",
+      "mom_code": "M0000042",
+      "cum_code": "M0000043",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "leather",
+      "name": "皮革、毛皮、羽毛及其制品和制鞋业",
+      "short": "皮革制鞋",
+      "group": "下游消费",
+      "mom_code": "M0000044",
+      "cum_code": "M0000045",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "wood",
+      "name": "木材加工和木、竹、藤、棕、草制品业",
+      "short": "木材加工",
+      "group": "中游材料",
+      "mom_code": "M0000046",
+      "cum_code": "M0000047",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "furniture",
+      "name": "家具制造业",
+      "short": "家具制造",
+      "group": "下游消费",
+      "mom_code": "M0000048",
+      "cum_code": "M0000049",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "paper",
+      "name": "造纸和纸制品业",
+      "short": "造纸",
+      "group": "下游消费",
+      "mom_code": "M0000050",
+      "cum_code": "M0000051",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "printing",
+      "name": "印刷业和记录媒介的复制",
+      "short": "印刷",
+      "group": "下游消费",
+      "mom_code": "M0000052",
+      "cum_code": "M0000053",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "cultural",
+      "name": "文教、工美、体育和娱乐用品制造业",
+      "short": "文教工美",
+      "group": "下游消费",
+      "mom_code": "M0000054",
+      "cum_code": "M0000055",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "oil_proc",
+      "name": "石油、煤炭及其他燃料加工业",
+      "short": "石油煤炭加工",
+      "group": "中游材料",
+      "mom_code": "M0000056",
+      "cum_code": "M0000057",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "chem",
+      "name": "化学原料和化学制品制造业",
+      "short": "化学原料",
+      "group": "中游材料",
+      "mom_code": "M0000058",
+      "cum_code": "M0000059",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "pharma",
+      "name": "医药制造业",
+      "short": "医药制造",
+      "group": "下游消费",
+      "mom_code": "M0000060",
+      "cum_code": "M0000061",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "chem_fiber",
+      "name": "化学纤维制造业",
+      "short": "化纤制造",
+      "group": "中游材料",
+      "mom_code": "M0000062",
+      "cum_code": "M0000063",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "rubber",
+      "name": "橡胶和塑料制品业",
+      "short": "橡胶塑料",
+      "group": "中游材料",
+      "mom_code": "M0068077",
+      "cum_code": "M0068078",
+      "full_start": "2012-01-01"
+    },
+    {
+      "key": "nm_prod",
+      "name": "非金属矿物制品业",
+      "short": "非金属制品",
+      "group": "中游材料",
+      "mom_code": "M0000068",
+      "cum_code": "M0000069",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "steel",
+      "name": "黑色金属冶炼和压延加工业",
+      "short": "黑色冶炼",
+      "group": "中游材料",
+      "mom_code": "M0000070",
+      "cum_code": "M0000071",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "nonferrous",
+      "name": "有色金属冶炼和压延加工业",
+      "short": "有色冶炼",
+      "group": "中游材料",
+      "mom_code": "M0000072",
+      "cum_code": "M0000073",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "metal_prod",
+      "name": "金属制品业",
+      "short": "金属制品",
+      "group": "中游设备",
+      "mom_code": "M0000074",
+      "cum_code": "M0000075",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "gen_equip",
+      "name": "通用设备制造业",
+      "short": "通用设备",
+      "group": "中游设备",
+      "mom_code": "M0000076",
+      "cum_code": "M0000077",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "spec_equip",
+      "name": "专用设备制造业",
+      "short": "专用设备",
+      "group": "中游设备",
+      "mom_code": "M0000078",
+      "cum_code": "M0000079",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "auto",
+      "name": "汽车制造业",
+      "short": "汽车制造",
+      "group": "中游设备",
+      "mom_code": "M0068071",
+      "cum_code": "M0068072",
+      "full_start": "2012-01-01"
+    },
+    {
+      "key": "transport",
+      "name": "铁路、船舶、航空航天和其他运输设备制造业",
+      "short": "运输设备",
+      "group": "中游设备",
+      "mom_code": "M0000080",
+      "cum_code": "M0000081",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "electric",
+      "name": "电气机械和器材制造业",
+      "short": "电气机械",
+      "group": "中游设备",
+      "mom_code": "M0000082",
+      "cum_code": "M0000083",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "electronic",
+      "name": "计算机、通信和其他电子设备制造业",
+      "short": "电子设备",
+      "group": "中游设备",
+      "mom_code": "M0000084",
+      "cum_code": "M0000085",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "instrument",
+      "name": "仪器仪表制造业",
+      "short": "仪器仪表",
+      "group": "中游设备",
+      "mom_code": "M0000086",
+      "cum_code": "M0000087",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "other_mfg",
+      "name": "其他制造业",
+      "short": "其他制造",
+      "group": "下游消费",
+      "mom_code": "M0000088",
+      "cum_code": "M0000089",
+      "full_start": "2006-01-01",
+      "hideInTable": true
+    },
+    {
+      "key": "recycle",
+      "name": "废弃资源综合利用业",
+      "short": "废弃资源",
+      "group": "下游消费",
+      "mom_code": "M0000090",
+      "cum_code": "M0000091",
+      "full_start": "2006-01-01",
+      "hideInTable": true
+    },
+    {
+      "key": "repair",
+      "name": "金属制品、机械和设备修理业",
+      "short": "设备修理",
+      "group": "公用事业",
+      "mom_code": "M0068065",
+      "cum_code": "M0068066",
+      "full_start": "2012-01-01",
+      "hideInTable": true
+    },
+    {
+      "key": "power",
+      "name": "电力、热力生产和供应业",
+      "short": "电力热力",
+      "group": "公用事业",
+      "mom_code": "M0000092",
+      "cum_code": "M0000093",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "gas",
+      "name": "燃气生产和供应业",
+      "short": "燃气",
+      "group": "公用事业",
+      "mom_code": "M0000094",
+      "cum_code": "M0000095",
+      "full_start": "2006-01-01"
+    },
+    {
+      "key": "water",
+      "name": "水的生产和供应业",
+      "short": "供水",
+      "group": "公用事业",
+      "mom_code": "M0000096",
+      "cum_code": "M0000097",
+      "full_start": "2006-01-01"
+    }
+  ]
+}

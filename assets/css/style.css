@@ -431,9 +431,11 @@ body{
 }
 .ind-ep-table thead th.ind-th-amt{text-align:right;color:#2a3240;padding:0 4px 0 3px;}
 .ind-ep-table td.it-group{
-  text-align:left;vertical-align:middle;font-weight:600;color:#6b7280;font-size:9.5px;
-  background:#f7f8fb;border-right:1px solid #e3e7ee;line-height:1.5;padding:2px 4px;
+  text-align:center;vertical-align:middle;font-weight:600;color:#3c4757;font-size:11px;
+  background:#f4f6f9;border-right:1px solid #e2e6ed;line-height:1.3;padding:2px 2px;
+  white-space:normal;letter-spacing:-.3px;
 }
+.ind-ep-table thead th.ind-th-group{text-align:center;}
 .ind-ep-table td.it-name{
   text-align:left;font-weight:500;color:#141a24;padding:1px 3px 1px 4px;
   background:#fff;border-right:1px solid #e8ebf0;
@@ -443,6 +445,9 @@ body{
 .ind-toolbar{padding:0 2px 6px;}
 .ind-toolbar .ind-legend{margin-left:0;}
 .ind-toolbar .em-unit{margin-left:auto;font-size:10px;}
+/* 图31/32 工具栏排版对齐图18：月份靠左（左右留白 20px），图例与说明靠右 */
+.mh-toolbar{padding:0 20px 10px;}
+.mh-toolbar-solo .em-unit{margin-left:auto;font-size:11px;}
 .ep-table tbody tr:hover td.ep-name{background:#f6f8fb;}
 
 /* ---------------- 中国通胀：图22 CPI 分项表（指标 | 当月环比） ---------------- */
@@ -495,13 +500,134 @@ body{
 .cpi-yoy-toolbar{padding:0 14px 10px;}
 .cpi-yoy-toolbar .em-unit{margin-left:auto;font-size:10px;}
 .cpi-yoy-select{max-width:190px;}
-.cpi-yoy-hist-card .cpi-yoy-hist-chart{height:789px;width:100%;padding:0 6px 6px;}
+.cpi-yoy-hist-card .cpi-yoy-hist-chart{height:764px;width:100%;padding:0 6px 6px;}
 .cpi-yoy-hist-card .card-foot{flex-wrap:wrap;row-gap:3px;}
 .cpi-yoy-hist-card .card-foot .src{order:1;flex:1 1 0;}
 .cpi-yoy-hist-card .card-foot .channel{order:2;}
 .cpi-yoy-hist-card .card-foot .latest{order:3;}
 .cpi-yoy-hist-card .card-foot .note{order:4;flex:1 1 100%;max-width:none;white-space:normal;line-height:1.5;}
 .cpi-season-card .card-foot{flex-wrap:wrap;row-gap:3px;}
+/* ---- 图32：重点经济指标近 6 期走势小多图（图31下方，纯 SVG） ---- */
+.trend-grid-card .trend-grid-wrap{width:100%;padding:2px 8px 4px;overflow-x:auto;}
+.trend-grid-svg{display:block;width:100%;height:auto;min-width:900px;}
+.trend-grid-svg .tg-group{font-size:13px;font-weight:600;fill:#5a6572;}
+.trend-grid-svg .tg-axis{font-size:10px;fill:#9aa3ad;}
+.trend-grid-svg .tg-name{font-size:11px;fill:#4a5561;}
+.trend-grid-svg .tg-month{font-size:9px;fill:#a3abb4;}
+.trend-grid-svg .tg-val{font-size:11px;font-weight:600;fill:#333c47;}
+/* ---- 图31：重点经济数据热力表（置顶，2-12 月，分组成组） ---- */
+.macro-heat-card .ind-table-scroll{padding:0 10px 8px;}
+.macro-heat-wrap{overflow-x:visible;}
+.macro-heat-table{font-size:11.5px;table-layout:fixed;width:100%;}
+.macro-heat-table thead tr.ep-hr1 th{height:24px;}
+.macro-heat-table thead th.mh-th-grp{width:44px;min-width:44px;padding:0 2px;background:#f4f6f9;
+  border-right:1px solid #e2e6ed;}
+.macro-heat-table thead th.mh-th-name{width:86px;min-width:86px;font-size:11px;padding:0 6px;
+  text-align:left;background:#f4f6f9;border-right:1px solid #e2e6ed;}
+.macro-heat-table thead th.mh-th-freq{width:40px;min-width:40px;padding:0 2px;font-size:10.5px;
+  font-weight:500;color:#5f6773;text-align:center;background:#f4f6f9;border-right:1px solid #e2e6ed;}
+.macro-heat-table thead th.mh-th-m{font-size:10.5px;padding:0 2px;width:auto;min-width:0;font-weight:600;
+  background:#f4f6f9;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums;
+  border-left:1px solid #eef0f4;}
+.macro-heat-table thead th.mh-th-chg{font-size:10px;background:#eef2f8;color:#384252;
+  border-right:1px solid #dfe5ee;border-left:1px solid #dfe5ee;width:62px;min-width:62px;}
+.macro-heat-table td.mh-grp{width:44px;text-align:center;vertical-align:middle;background:#f4f6f9;
+  color:#3c4757;font-weight:600;font-size:11px;line-height:1.3;padding:2px 1px;
+  border-right:1px solid #e2e6ed;white-space:nowrap;letter-spacing:-.3px;}
+.macro-heat-table td.mh-name{text-align:left;white-space:nowrap;font-weight:500;color:#2a3240;
+  font-size:11px;padding:1px 6px;border-right:1px solid #e8ebf0;}
+.macro-heat-table td.mh-freq{text-align:center;color:#6a7280;font-size:10.5px;padding:1px 2px;
+  border-right:1px solid #e8ebf0;background:#fbfcfd;}
+.macro-heat-table td.mh-val{width:auto;min-width:0;font-weight:600;padding:1px 2px;text-align:center;
+  border-left:1px solid #eef0f4;font-size:10.5px;white-space:nowrap;font-variant-numeric:tabular-nums;
+  overflow:hidden;}
+.macro-heat-table td.mh-chg{font-weight:600;color:#1f2733;font-size:10.5px;padding:1px 2px;
+  text-align:center;border-right:1px solid #dfe5ee;border-left:1px solid #dfe5ee;}
+
+/* ---- 图35：工业增加值分组热力表（图13下方，沿用图31热力/条形规范） ---- */
+.iva-heat-card .ind-table-scroll{padding:0 10px 8px;}
+.iva-heat-wrap{overflow-x:visible;}
+.iva-heat-table thead th.mh-th-grp{width:54px;min-width:54px;}
+.iva-heat-table thead th.mh-th-name{width:150px;min-width:150px;}
+.iva-heat-table td.mh-grp{width:54px;}
+.iva-heat-table td.mh-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.iva-toolbar{padding:0 20px 10px;}
+.iva-mode-seg{display:inline-flex;border:1px solid #dbe1ea;border-radius:4px;overflow:hidden;background:#f4f6f9;}
+.iva-mode-btn{border:0;background:transparent;padding:3px 10px;font-size:11px;color:#5a6572;cursor:pointer;line-height:1.4;}
+.iva-mode-btn.active{background:#fff;color:#141a24;font-weight:600;box-shadow:0 1px 2px rgba(20,28,45,.08);}
+.iva-toolbar .em-unit{margin-left:auto;font-size:10.5px;}
+
+/* ---- 图26：PPI 环比表（近 6 个月热力图，总体 + 41 行业） ---- */
+.ppi-card .ind-table-scroll{padding:0 10px 8px;}
+.ppi-table-wrap{overflow-x:visible;}
+.ppi-ep-table{font-size:11.5px;table-layout:fixed;width:100%;}
+.ppi-ep-table thead tr.ep-hr1 th{height:24px;}
+.ppi-ep-table thead th.ind-th-name{font-size:11px;padding:0 6px;width:236px;min-width:236px;}
+.ppi-ep-table thead th.ind-th-grp{font-size:11px;padding:0 2px;width:54px;min-width:54px;text-align:center;}
+/* 大类列：组内行合并（rowspan），浅灰底、竖排居中 */
+.ppi-ep-table td.ppi-grp{width:54px;text-align:center;vertical-align:middle;background:#f4f6f9;
+  color:#3c4757;font-weight:600;font-size:11px;line-height:1.3;padding:2px 1px;
+  border-right:1px solid #e2e6ed;white-space:normal;letter-spacing:-.3px;}
+.ppi-ep-table td.ppi-grp-total{color:#9aa2ae;font-weight:500;}
+.ppi-ep-table thead th.ppi-th-m{font-size:10.5px;padding:0 2px;width:auto;min-width:0;font-weight:600;
+  background:#f4f6f9;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums;}
+.ppi-ep-table thead th.ppi-th-last{color:#141a24;background:#e8edf5;}
+.ppi-ep-table thead th.ppi-th-chg{font-size:10px;background:#eef2f8;color:#384252;
+  border-right:1px solid #dfe5ee;}
+/* 变化列 = 条形图（0 居中数据条，见 .ep-bar），不再用热力底色；
+   左侧分隔线由指标列的 border-right 提供，这里不再加 border-left 以免叠成双线变粗 */
+.ppi-ep-table td.ppi-chg{font-weight:600;color:#1f2733;font-size:10.5px;padding:1px 2px;
+  text-align:center;border-right:1px solid #dfe5ee;}
+.ppi-ep-table td{padding:1px 4px;font-size:11.5px;line-height:1.3;border-bottom:1px solid #eef0f4;}
+.ppi-ep-table td.ppi-name{text-align:left;white-space:nowrap;border-right:1px solid #e8ebf0;
+  overflow:hidden;text-overflow:ellipsis;font-size:11px;}
+.ppi-ep-table td.ppi-lv-total{font-weight:700;color:#141a24;background:#f4f6f9;}
+.ppi-ep-table td.ppi-lv-item{font-weight:500;color:#2a3240;background:#fff;}
+.ppi-ep-table td.ppi-val{width:auto;min-width:0;font-weight:600;padding:1px 2px;text-align:center;
+  border-left:1px solid #eef0f4;font-size:10.5px;white-space:nowrap;font-variant-numeric:tabular-nums;
+  overflow:hidden;}
+.ppi-toolbar{padding-bottom:4px;}
+
+/* ---- 图27：PPI 分行业环比折线（近两个月：上月 vs 当月） ---- */
+.ppi-line-toolbar{padding:0 14px 6px;}
+.ppi-lg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;}
+.ppi-line-card .ppi-line-chart{height:698px;width:100%;padding:0 6px 6px;}
+
+/* ---- 图28：PPI 同比表（大类 | 指标 | 当月 | 上月 | 变化，口径同图 26） ---- */
+.ppi-yoy-card .ind-table-scroll{padding:0 10px 8px;}
+.ppi-yoy-wrap{overflow-x:visible;}
+.ppi-yoy-table{font-size:11.5px;table-layout:fixed;width:100%;}
+.ppi-yoy-table thead tr.ep-hr1 th{height:24px;}
+.ppi-yoy-table thead th.ind-th-grp{font-size:11px;padding:0 2px;width:54px;min-width:54px;text-align:center;}
+.ppi-yoy-table thead th.ind-th-name{font-size:11px;padding:0 6px;width:236px;min-width:236px;}
+.ppi-yoy-table thead th.ind-th-amt{width:auto;min-width:0;padding:0 6px;font-size:11px;background:#f4f6f9;
+  text-align:center;font-variant-numeric:tabular-nums;}
+.ppi-yoy-table thead th.ind-th-chg{background:#eef2f8;color:#384252;border-right:1px solid #dfe5ee;}
+/* 大类列：与图 26 一致（组内行合并、浅灰底竖排居中） */
+.ppi-yoy-table td.ppi-grp{width:54px;text-align:center;vertical-align:middle;background:#f4f6f9;
+  color:#3c4757;font-weight:600;font-size:11px;line-height:1.3;padding:2px 1px;
+  border-right:1px solid #e2e6ed;white-space:normal;letter-spacing:-.3px;}
+.ppi-yoy-table td.ppi-grp-total{color:#9aa2ae;font-weight:500;}
+.ppi-yoy-table td.ppi-name{text-align:left;white-space:nowrap;border-right:1px solid #e8ebf0;
+  overflow:hidden;text-overflow:ellipsis;font-size:11px;}
+.ppi-yoy-table td.ppi-lv-total{font-weight:700;color:#141a24;background:#f4f6f9;}
+.ppi-yoy-table td.ppi-lv-item{font-weight:500;color:#2a3240;background:#fff;}
+.ppi-yoy-table td.ppi-yoy-val{font-weight:600;padding-right:8px;}
+.ppi-yoy-table td.ep-chg{font-weight:600;color:#1f2733;font-size:10.5px;padding:1px 2px;
+  text-align:center;border-right:1px solid #dfe5ee;}
+.ppi-yoy-card .card-foot{flex-wrap:wrap;row-gap:3px;}
+.ppi-yoy-card .card-foot .src{order:1;flex:1 1 0;}
+.ppi-yoy-card .card-foot .channel{order:2;}
+.ppi-yoy-card .card-foot .latest{order:3;}
+.ppi-yoy-card .card-foot .note{order:4;flex:1 1 100%;max-width:none;white-space:normal;line-height:1.5;}
+/* ---- 图29：PPI 单分项同比历史走势（高度与图 28 对齐） ---- */
+.ppi-yoy-hist-card .ppi-yoy-hist-chart{height:697px;width:100%;padding:0 6px 6px;}
+.ppi-yoy-hist-card .card-foot{flex-wrap:wrap;row-gap:3px;}
+.ppi-yoy-hist-card .card-foot .src{order:1;flex:1 1 0;}
+.ppi-yoy-hist-card .card-foot .channel{order:2;}
+.ppi-yoy-hist-card .card-foot .latest{order:3;}
+.ppi-yoy-hist-card .card-foot .note{order:4;flex:1 1 100%;max-width:none;white-space:normal;line-height:1.5;}
+
 .cpi-season-card .card-foot .src{order:1;flex:1 1 0;}
 .cpi-season-card .card-foot .channel{order:2;}
 .cpi-season-card .card-foot .latest{order:3;}
@@ -509,6 +635,7 @@ body{
 
 /* ---------------- 出口看板：图19 + 瀑布图 同排 60/40 ---------------- */
 .card-row{grid-column:1 / -1;display:grid;gap:20px;align-items:stretch;min-width:0;}
+.card-row-half{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
 .card-row-60-40{grid-template-columns:minmax(0,3fr) minmax(0,2fr);}
 .card-row > .card{min-width:0;display:flex;flex-direction:column;}
 .wf-card .wf-chart{height:780px;padding:0 2px 4px;}
@@ -532,6 +659,10 @@ body{
 .ec-table td.ep-name{font-size:10.5px;min-width:68px;padding-left:8px;}
 .ec-table td.ep-chg{min-width:54px;}
 
+/* 中国宏观 图33：制造业 PMI 分项近两月对比柱状图 */
+.pmi-sub-card .pmi-sub-chart{height:340px;width:100%;padding:0 6px 6px;}
+.pmi-sub-card .em-toolbar{padding:0 20px 8px;}
+
 /* 出口看板 图21：全球出口增速地图 */
 .map-card .map-chart{height:560px;width:100%;padding:0 6px 6px;}
 .map-switch{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);}
@@ -549,14 +680,32 @@ body{
 .placeholder-mark{font-size:34px;color:#c3cad6;line-height:1;}
 .placeholder-text{font-size:12.5px;color:var(--text-3);letter-spacing:.3px;}
 
+/* ---------------- 全局默认紧凑行距（2026-12-22 用户定，参照图 26） ----------------
+   所有看板表格数据行统一：文字行盒 14.3px + 上下各 1px + 1px 底边线 = 17.3px；
+   合并的大类单元格（.it-group / .ppi-grp）保留自身内边距与竖排居中 */
+.em-table td,
+.ep-table td:not(.it-group):not(.ppi-grp),
+.ind-ep-table td:not(.it-group):not(.ppi-grp){
+  padding-top:1px;
+  padding-bottom:1px;
+  line-height:14.3px;
+}
+
 /* ---------------- responsive ---------------- */
 @media (max-width:900px){
   .app{flex-direction:column;}
   .page.active{grid-template-columns:1fr;}
+  .card-row-half{grid-template-columns:1fr;}
   .card-row-60-40{grid-template-columns:1fr;}
   .card-row-cpi{grid-template-columns:1fr;}
   .cpi-season-card .cpi-season-chart{height:760px;}
   .cpi-yoy-hist-card .cpi-yoy-hist-chart{height:620px;}
+  .ppi-line-card .ppi-line-chart{height:600px;}
+  .ppi-yoy-hist-card .ppi-yoy-hist-chart{height:600px;}
+  .ppi-card .ind-table-scroll,
+  .ppi-yoy-card .ind-table-scroll{overflow-x:auto;}
+  .ppi-ep-table,
+  .ppi-yoy-table{min-width:600px;}
   .ec-tables{grid-template-columns:1fr;}
   .sidebar{width:100%;flex:none;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border);}
   .sidebar-inner{width:100%;height:auto;}

@@ -1,73 +1,73 @@
 # -*- coding: utf-8 -*-
-"""抓取东方财富两融历史数据（融资余额、融资买入额、占流通市值比）
+"""【DEPRECATED 2026-11-27】取数已统一到 scripts/etl.py（元数据驱动，支持全量/增量/指定指标）。本脚本仅作历史参考，勿用于日常更新。
+用 WindPy 取中国两融历史（融资余额、融资买入额），写入 data/source/margin.json。
 
-输出 data/source/margin.json
-    {"meta": {...}, "rows": [{"date","rzye","rzmre","rzyezb","ltsz"}, ...]}
+Wind EDB 代码（用户提供，日频，单位亿元）：
+  M0075990  中国:融资余额
+  M0075987  中国:融资买入额
+
+输出结构与旧东财版一致，便于下游 build_sentiment_source.py 直接读取：
+  {"meta":{...}, "rows":[{"date","rzye","rzmre"}, ...]}
+  其中 rzye/rzmre 已从亿元换算为元，与东财版单位一致。
+
+注：融资余额占流通市值比（rzyezb）与流通市值（ltsz）不再由本脚本提供，
+    改由下游用 Wind 融资余额 ÷ Wind 万得全A 流通市值(mkt_cap_ashare) 自算，
+    实现图7/图8 全 Wind 口径。
+
+用法：
+  python scripts/fetch_margin.py          # 全量重拉覆盖（与 update_daily 其它步骤一致）
 """
 import json
 import os
-import time
-import urllib.parse
-import urllib.request
+import sys
+from datetime import date
+
+sys.path.insert(0, r'D:\Wind\Wind.NET.Client\WindNET\x64')
+from WindPy import w
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "data", "source", "margin.json")
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-API = "https://datacenter-web.eastmoney.com/api/data/v1/get"
+START = "2010-01-01"
+END = date.today().isoformat()
+YI_TO_YUAN = 1e8
 
-
-def page(p, size=500):
-    q = {
-        "reportName": "RPTA_RZRQ_LSHJ",
-        "columns": "DIM_DATE,RZYE,RZMRE,RZYEZB,LTSZ",
-        "pageNumber": str(p),
-        "pageSize": str(size),
-        "sortColumns": "DIM_DATE",
-        "sortTypes": "-1",
-        "source": "WEB",
-        "client": "WEB",
-    }
-    url = API + "?" + urllib.parse.urlencode(q)
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return json.loads(r.read().decode("utf-8"))
+# (Wind EDB 代码, 输出 key)
+CODES = [("M0075990", "rzye"), ("M0075987", "rzmre")]
 
 
 def main():
-    rows, p = [], 1
-    while True:
-        d = page(p)
-        if not d.get("success"):
-            print("第 %d 页失败: %s" % (p, d.get("message")))
-            break
-        data = (d.get("result") or {}).get("data") or []
-        if not data:
-            break
-        for it in data:
-            rows.append({
-                "date": it["DIM_DATE"][:10],
-                "rzye": it.get("RZYE"),
-                "rzmre": it.get("RZMRE"),
-                "rzyezb": it.get("RZYEZB"),
-                "ltsz": it.get("LTSZ"),
-            })
-        print("  第 %d 页 %d 条，累计 %d" % (p, len(data), len(rows)), flush=True)
-        pages = (d.get("result") or {}).get("pages") or 0
-        if p >= pages:
-            break
-        p += 1
-        time.sleep(0.3)
+    r = w.start()
+    if getattr(r, "ErrorCode", -1) != 0:
+        sys.exit("WindPy 启动失败，请确认 Wind 终端已打开")
+    print("start -> ok | connected:", w.isconnected())
 
-    rows.sort(key=lambda x: x["date"])
+    series = {}
+    for code, key in CODES:
+        rr = w.edb(code, START, END)
+        if rr.ErrorCode != 0:
+            sys.exit("%s (%s) 取数失败 ErrorCode=%s" % (key, code, rr.ErrorCode))
+        vals = {}
+        for t, v in zip(rr.Times, rr.Data[0]):
+            if v is None:
+                continue
+            vals[t.strftime("%Y-%m-%d")] = round(float(v) * YI_TO_YUAN)
+        series[key] = vals
+        ds = sorted(vals)
+        print("  %-8s %s  %4d 点  %s → %s  末值=%.2f亿元" %
+              (key, code, len(ds), ds[0], ds[-1], vals[ds[-1]] / YI_TO_YUAN))
+
+    dates = sorted(series["rzye"])
+    rows = [{"date": d,
+             "rzye": series["rzye"].get(d),
+             "rzmre": series["rzmre"].get(d)} for d in dates]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump({"meta": {"source": "东方财富 数据中心 · 沪深两市两融历史(RPTA_RZRQ_LSHJ)",
-                        "start": rows[0]["date"] if rows else "",
-                        "end": rows[-1]["date"] if rows else "",
-                        "count": len(rows)},
-               "rows": rows},
-              open(OUT, "w", encoding="utf-8"), ensure_ascii=False)
-    print("已写出 %s  共 %d 条  %s → %s" % (OUT, len(rows),
-          rows[0]["date"] if rows else "-", rows[-1]["date"] if rows else "-"))
+    json.dump({"meta": {
+        "source": "Wind EDB（M0075990 融资余额、M0075987 融资买入额，亿元→元）",
+        "start": dates[0] if dates else "", "end": dates[-1] if dates else "",
+        "count": len(rows)},
+        "rows": rows}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False)
+    print("已写出 %s  共 %d 条  %s → %s" %
+          (OUT, len(rows), dates[0] if dates else "-", dates[-1] if dates else "-"))
 
 
 if __name__ == "__main__":

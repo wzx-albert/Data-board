@@ -1,0 +1,64 @@
+{
+  "version": "2026-11-27",
+  "note": "指标元数据种子：核心指标在此定义；industry.* / sw2.* 由 migrate_schema.py 依据 industry_codes.json / sw2_codes.json 自动生成。入库后以 DuckDB metrics 表为准，本文件仅用于初始化与补录。",
+  "metrics": [
+    {"metric":"wind.amount","name":"万得全A成交额","domain":"A股核心","frequency":"daily","unit":"元","source":"WindPy WSD","channel":"w.wsd","code":"881001.WI.amt","description":"万得全A指数成交额，原始单位元"},
+    {"metric":"wind.turnover","name":"万得全A换手率","domain":"A股核心","frequency":"daily","unit":"%","source":"WindPy EDB","channel":"w.edb","code":"Y0136582","description":"万得全A指数换手率，比 WSD turn 早一天出数"},
+    {"metric":"wind.pe","name":"万得全A市盈率TTM","domain":"A股核心","frequency":"daily","unit":"倍","source":"WindPy WSD","channel":"w.wsd","code":"881001.WI.pe_ttm","description":""},
+    {"metric":"wind.pb","name":"万得全A市净率LF","domain":"A股核心","frequency":"daily","unit":"倍","source":"WindPy WSD","channel":"w.wsd","code":"881001.WI.pb_lf","description":""},
+    {"metric":"wind.mktcap_total","name":"万得全A总市值","domain":"A股核心","frequency":"daily","unit":"元","source":"WindPy WSD","channel":"w.wsd","code":"881001.WI.mkt_cap_ard","description":"含 B/H 股、全股本×A股价"},
+    {"metric":"wind.mktcap_float","name":"万得全A流通市值","domain":"A股核心","frequency":"daily","unit":"元","source":"WindPy WSD","channel":"w.wsd","code":"881001.WI.mkt_cap_ashare","description":"A股口径，不含限售股"},
+    {"metric":"wind.index_close","name":"万得全A收盘点位","domain":"A股核心","frequency":"daily","unit":"点","source":"WindPy WSD","channel":"w.wsd","code":"881001.WI.close","description":""},
+
+    {"metric":"bond.y1","name":"中债国债1年到期收益率","domain":"中债收益率","frequency":"daily","unit":"%","source":"WindPy WSD","channel":"w.wsd","code":"S0059744.close","description":""},
+    {"metric":"bond.y10","name":"中债国债10年到期收益率","domain":"中债收益率","frequency":"daily","unit":"%","source":"WindPy WSD","channel":"w.wsd","code":"S0059749.close","description":"同时用于 ERP 计算"},
+    {"metric":"bond.aa3","name":"中债AA+中票3年到期收益率","domain":"中债收益率","frequency":"daily","unit":"%","source":"WindPy WSD","channel":"w.wsd","code":"S0059724.close","description":""},
+
+    {"metric":"gdp.cn_gdp_yoy","name":"中国GDP不变价当季同比","domain":"中国宏观","frequency":"quarterly","unit":"%","source":"WindPy EDB","channel":"w.edb","code":"M0039354","description":"季度日期轴基准序列"},
+    {"metric":"gdp.cn_contrib_cons","name":"最终消费支出拉动","domain":"中国宏观","frequency":"quarterly","unit":"百分点","source":"WindPy EDB","channel":"w.edb","code":"M6001137","description":"与中国GDP同比堆叠展示"},
+    {"metric":"gdp.cn_contrib_cap","name":"资本形成总额拉动","domain":"中国宏观","frequency":"quarterly","unit":"百分点","source":"WindPy EDB","channel":"w.edb","code":"M6001138","description":""},
+    {"metric":"gdp.cn_contrib_net","name":"货物和服务净出口拉动","domain":"中国宏观","frequency":"quarterly","unit":"百分点","source":"WindPy EDB","channel":"w.edb","code":"M6001139","description":""},
+    {"metric":"gdp.us_gdp_saar","name":"美国GDP环比折年率","domain":"美国宏观","frequency":"quarterly","unit":"%","source":"WindPy EDB","channel":"w.edb","code":"G0000002","description":""},
+    {"metric":"gdp.us_contrib_pce","name":"美国个人消费支出拉动","domain":"美国宏观","frequency":"quarterly","unit":"百分点","source":"WindPy EDB","channel":"w.edb","code":"G0001773","description":""},
+    {"metric":"gdp.us_contrib_inv","name":"美国固定资产投资拉动","domain":"美国宏观","frequency":"quarterly","unit":"百分点","source":"WindPy EDB","channel":"w.edb","code":"G0001777","description":""},
+    {"metric":"gdp.us_contrib_gov","name":"美国政府支出拉动","domain":"美国宏观","frequency":"quarterly","unit":"百分点","source":"WindPy EDB","channel":"w.edb","code":"G0001791","description":"2026-11-23 起用官方值替换残差估算"},
+    {"metric":"gdp.us_contrib_net","name":"美国净出口拉动","domain":"美国宏观","frequency":"quarterly","unit":"百分点","source":"WindPy EDB","channel":"w.edb","code":"G0001784","description":"2026-11-23 起用官方值替换残差估算"},
+
+    {"metric":"pmi.manufacturing","name":"制造业PMI","domain":"PMI","frequency":"monthly","unit":"点","source":"WindPy EDB","channel":"w.edb","code":"M0017126","description":"2005 起"},
+    {"metric":"pmi.services","name":"服务业PMI","domain":"PMI","frequency":"monthly","unit":"点","source":"WindPy EDB","channel":"w.edb","code":"M5207838","description":"2012 起"},
+    {"metric":"pmi.construction","name":"建筑业PMI","domain":"PMI","frequency":"monthly","unit":"点","source":"WindPy EDB","channel":"w.edb","code":"M5207831","description":"2008 起"},
+
+    {"metric":"margin.rzye","name":"融资余额","domain":"两融","frequency":"daily","unit":"亿元","source":"WindPy EDB","channel":"w.edb","code":"M0075990","description":"2026-11-25 起由东财切换到 WindPy"},
+    {"metric":"margin.rzmre","name":"融资买入额","domain":"两融","frequency":"daily","unit":"亿元","source":"WindPy EDB","channel":"w.edb","code":"M0075987","description":"2026-11-25 起由东财切换到 WindPy"},
+    {"metric":"margin.rzyezb","name":"融资余额占比（旧口径）","domain":"两融","frequency":"daily","unit":"%","source":"东方财富","channel":"HTTP","code":"","description":"历史遗留序列，已不更新"},
+    {"metric":"margin.ltsz","name":"流通市值（旧口径）","domain":"两融","frequency":"daily","unit":"亿元","source":"东方财富","channel":"HTTP","code":"","description":"历史遗留序列，已不更新"},
+
+    {"metric":"active.net_active_buy","name":"A股资金净主动买入额","domain":"资金流向","frequency":"daily","unit":"亿元","source":"WindPy EDB","channel":"w.edb","code":"M0062050","description":""},
+
+    {"metric":"ma60.pct","name":"站上60日线行业占比","domain":"市场宽度","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"sw2.*","description":"申万二级行业指数收盘价计算，排除僵尸行业"},
+    {"metric":"ma60.above","name":"站上60日线的行业数","domain":"市场宽度","frequency":"daily","unit":"个","source":"计算衍生","channel":"derive","code":"sw2.*","description":""},
+    {"metric":"ma60.total","name":"有效行业数","domain":"市场宽度","frequency":"daily","unit":"个","source":"计算衍生","channel":"derive","code":"sw2.*","description":""},
+
+    {"metric":"sent.amt_cap","name":"成交额/流通市值","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"wind.amount/wind.mktcap_float*100","description":"情绪指标原始值"},
+    {"metric":"sent.turnover","name":"换手率","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"wind.turnover","description":"EDB Y0136582 直取"},
+    {"metric":"sent.ma60","name":"站上60日线占比","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"ma60.pct","description":"申万二级行业指数自算"},
+    {"metric":"sent.mbuy","name":"融资买入/成交额","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"margin.rzmre/wind.amount*100","description":""},
+    {"metric":"sent.mbal","name":"融资余额/流通市值","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"margin.rzye/wind.mktcap_float*100","description":""},
+    {"metric":"sent.abuy","name":"主动买入/成交金额","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"active.net_active_buy*1e8/wind.amount*100","description":""},
+    {"metric":"sent.pe","name":"全A市盈率TTM","domain":"A股情绪","frequency":"daily","unit":"倍","source":"计算衍生","channel":"derive","code":"wind.pe","description":""},
+    {"metric":"sent.pb","name":"全A市净率","domain":"A股情绪","frequency":"daily","unit":"倍","source":"计算衍生","channel":"derive","code":"wind.pb","description":""},
+    {"metric":"sent.erp","name":"EP-10Y国债","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"100/wind.pe-bond.y10","description":"反向指标，分位取 100-原始分位"},
+    {"metric":"sent.temp","name":"情绪温度","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"mean(9个指标分位)","description":"9 个指标统一口径分位的算术平均"},
+
+    {"metric":"sent.pctl.amt_cap","name":"成交额/流通市值 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位","description":""},
+    {"metric":"sent.pctl.turnover","name":"换手率 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位","description":""},
+    {"metric":"sent.pctl.ma60","name":"站上60日线占比 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位","description":""},
+    {"metric":"sent.pctl.mbuy","name":"融资买入/成交额 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位","description":""},
+    {"metric":"sent.pctl.mbal","name":"融资余额/流通市值 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位","description":""},
+    {"metric":"sent.pctl.abuy","name":"主动买入/成交金额 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位","description":""},
+    {"metric":"sent.pctl.pe","name":"全A市盈率TTM 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位","description":""},
+    {"metric":"sent.pctl.pb","name":"全A市净率 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位","description":""},
+    {"metric":"sent.pctl.erp","name":"EP-10Y国债 分位","domain":"A股情绪","frequency":"daily","unit":"%","source":"计算衍生","channel":"derive","code":"扩展窗口分位（反向）","description":"已取 100-原始分位"},
+    {"metric":"us10y.yield","name":"美国10年期国债收益率","domain":"海外利率","frequency":"daily","unit":"%","source":"Wind EDB / 美国财政部","channel":"w.edb","code":"G0000891","description":"2026-11-27 从东财迁入 Wind；与原东财 722 个共同日期逐点一致"}
+  ]
+}

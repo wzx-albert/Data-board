@@ -1,0 +1,51 @@
+{
+  "note": "规模以上工业企业利润总额。yoy=累计同比增速代码，amt=累计值金额代码（万元），Wind EDB；amt 代码 = yoy 代码 - 2。总量用 M 系列（单位亿元）。group=五大板块；short=简写名。",
+  "total": { "name": "工业企业利润总额", "yoy": "M0000557", "amt": "M0000556" },
+  "industries": [
+    { "key": "coal",        "name": "煤炭开采和洗选业",                   "short": "煤炭开采",     "group": "上游原料", "yoy": "S0000366", "amt": "S0000364" },
+    { "key": "oil",         "name": "石油和天然气开采业",                 "short": "油气开采",     "group": "上游原料", "yoy": "S0000534", "amt": "S0000532" },
+    { "key": "iron_ore",    "name": "黑色金属矿采选业",                   "short": "黑色矿采选",   "group": "上游原料", "yoy": "S0000660", "amt": "S0000658" },
+    { "key": "nf_ore",      "name": "有色金属矿采选业",                   "short": "有色矿采选",   "group": "上游原料", "yoy": "S0000786", "amt": "S0000784" },
+    { "key": "nm_ore",      "name": "非金属矿采选业",                     "short": "非金属矿采选", "group": "上游原料", "yoy": "S0001080", "amt": "S0001078" },
+    { "key": "mining_aux",  "name": "开采专业及辅助性活动",               "short": "开采辅助",     "group": "上游原料", "hideInTable": true, "yoy": "S0168272", "amt": "S0168270" },
+    { "key": "other_mine",  "name": "其他采矿业",                         "short": "其他采矿",     "group": "上游原料", "hideInTable": true, "yoy": "S0001626", "amt": "S0001624" },
+
+    { "key": "oil_proc",    "name": "石油、煤炭及其他燃料加工业",         "short": "石油煤炭加工", "group": "中游材料", "yoy": "S0008850", "amt": "S0008848" },
+    { "key": "steel",       "name": "黑色金属冶炼和压延加工业",           "short": "黑色冶炼",     "group": "中游材料", "yoy": "S0014184", "amt": "S0014182" },
+    { "key": "nonferrous",  "name": "有色金属冶炼和压延加工业",           "short": "有色冶炼",     "group": "中游材料", "yoy": "S0014394", "amt": "S0014392" },
+    { "key": "metal_prod",  "name": "金属制品业",                         "short": "金属制品",     "group": "中游设备", "yoy": "S0014898", "amt": "S0014896" },
+    { "key": "chem",        "name": "化学原料和化学制品制造业",           "short": "化学原料",     "group": "中游材料", "yoy": "S0009102", "amt": "S0009100" },
+    { "key": "chem_fiber",  "name": "化学纤维制造业",                     "short": "化纤制造",     "group": "中游材料", "yoy": "S0011202", "amt": "S0011200" },
+    { "key": "wood",        "name": "木材加工和木、竹、藤、棕、草制品业", "short": "木材加工",     "group": "中游材料", "yoy": "S0006414", "amt": "S0006412" },
+    { "key": "rubber",      "name": "橡胶和塑料制品业",                   "short": "橡胶塑料",     "group": "中游材料", "yoy": "S0168314", "amt": "S0168312" },
+    { "key": "nm_prod",     "name": "非金属矿物制品业",                   "short": "非金属制品",   "group": "中游材料", "yoy": "S0012546", "amt": "S0012544" },
+
+    { "key": "gen_equip",   "name": "通用设备制造业",                     "short": "通用设备",     "group": "中游设备", "yoy": "S0016242", "amt": "S0016240" },
+    { "key": "spec_equip",  "name": "专用设备制造业",                     "short": "专用设备",     "group": "中游设备", "yoy": "S0017964", "amt": "S0017962" },
+    { "key": "instrument",  "name": "仪器仪表制造业",                     "short": "仪器仪表",     "group": "中游设备", "yoy": "S0024390", "amt": "S0024388" },
+    { "key": "electric",    "name": "电气机械和器材制造业",               "short": "电气机械",     "group": "中游设备", "yoy": "S0021744", "amt": "S0021742" },
+    { "key": "auto",        "name": "汽车制造业",                         "short": "汽车制造",     "group": "中游设备", "yoy": "S0020694", "amt": "S0020692" },
+    { "key": "transport",   "name": "铁路、船舶、航空航天和其他运输设备制造业", "short": "运输设备", "group": "中游设备", "yoy": "S0020442", "amt": "S0020440" },
+
+    { "key": "electronic",  "name": "计算机、通信和其他电子设备制造业",   "short": "电子设备",     "group": "中游设备", "yoy": "S0023214", "amt": "S0023212" },
+    { "key": "agri_food",   "name": "农副食品加工业",                     "short": "农副食品",     "group": "下游消费", "yoy": "S0001668", "amt": "S0001666" },
+    { "key": "food",        "name": "食品制造业",                         "short": "食品制造",     "group": "下游消费", "yoy": "S0002550", "amt": "S0002548" },
+    { "key": "beverage",    "name": "酒、饮料和精制茶制造业",             "short": "酒饮料茶",     "group": "下游消费", "yoy": "S0003684", "amt": "S0003682" },
+    { "key": "tobacco",     "name": "烟草制品业",                         "short": "烟草制品",     "group": "下游消费", "yoy": "S0004314", "amt": "S0004312" },
+    { "key": "textile",     "name": "纺织业",                             "short": "纺织业",       "group": "下游消费", "yoy": "S0004482", "amt": "S0004480" },
+    { "key": "apparel",     "name": "纺织服装、服饰业",                   "short": "纺织服装",     "group": "下游消费", "yoy": "S0005616", "amt": "S0005614" },
+    { "key": "leather",     "name": "皮革、毛皮、羽毛及其制品和制鞋业",   "short": "皮革制鞋",     "group": "下游消费", "yoy": "S0005784", "amt": "S0005782" },
+    { "key": "furniture",   "name": "家具制造业",                         "short": "家具制造",     "group": "下游消费", "yoy": "S0007002", "amt": "S0007000" },
+    { "key": "paper",       "name": "造纸和纸制品业",                     "short": "造纸",         "group": "下游消费", "yoy": "S0007254", "amt": "S0007252" },
+    { "key": "printing",    "name": "印刷业和记录媒介的复制",             "short": "印刷",         "group": "下游消费", "yoy": "S0007632", "amt": "S0007630" },
+    { "key": "cultural",    "name": "文教、工美、体育和娱乐用品制造业",   "short": "文教工美",     "group": "下游消费", "yoy": "S0007926", "amt": "S0007924" },
+    { "key": "pharma",      "name": "医药制造业",                         "short": "医药制造",     "group": "下游消费", "yoy": "S0010866", "amt": "S0010864" },
+    { "key": "recycle",     "name": "废弃资源综合利用业",                 "short": "废弃资源",     "group": "下游消费", "hideInTable": true, "yoy": "S0026322", "amt": "S0026320" },
+    { "key": "other_mfg",   "name": "其他制造业",                         "short": "其他制造",     "group": "下游消费", "hideInTable": true, "yoy": "S0025566", "amt": "S0025564" },
+
+    { "key": "repair",      "name": "金属制品、机械和设备修理业",         "short": "设备修理",     "group": "公用事业", "hideInTable": true, "yoy": "S0168356", "amt": "S0168354" },
+    { "key": "power",       "name": "电力、热力生产和供应业",             "short": "电力热力",     "group": "公用事业", "yoy": "S0026448", "amt": "S0026446" },
+    { "key": "gas",         "name": "燃气生产和供应业",                   "short": "燃气",         "group": "公用事业", "yoy": "S0026784", "amt": "S0026782" },
+    { "key": "water",       "name": "水的生产和供应业",                   "short": "供水",         "group": "公用事业", "yoy": "S0026826", "amt": "S0026824" }
+  ]
+}

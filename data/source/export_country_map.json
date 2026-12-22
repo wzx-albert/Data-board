@@ -1,0 +1,422 @@
+[
+ {
+  "zh": "美国",
+  "en": "United States",
+  "group": "美国"
+ },
+ {
+  "zh": "奥地利",
+  "en": "Austria",
+  "group": "欧盟"
+ },
+ {
+  "zh": "比利时",
+  "en": "Belgium",
+  "group": "欧盟"
+ },
+ {
+  "zh": "保加利亚",
+  "en": "Bulgaria",
+  "group": "欧盟"
+ },
+ {
+  "zh": "塞浦路斯",
+  "en": "Cyprus",
+  "group": "欧盟"
+ },
+ {
+  "zh": "捷克",
+  "en": "Czech Rep.",
+  "group": "欧盟"
+ },
+ {
+  "zh": "克罗地亚",
+  "en": "Croatia",
+  "group": "欧盟"
+ },
+ {
+  "zh": "丹麦",
+  "en": "Denmark",
+  "group": "欧盟"
+ },
+ {
+  "zh": "爱沙尼亚",
+  "en": "Estonia",
+  "group": "欧盟"
+ },
+ {
+  "zh": "芬兰",
+  "en": "Finland",
+  "group": "欧盟"
+ },
+ {
+  "zh": "法国",
+  "en": "France",
+  "group": "欧盟"
+ },
+ {
+  "zh": "德国",
+  "en": "Germany",
+  "group": "欧盟"
+ },
+ {
+  "zh": "希腊",
+  "en": "Greece",
+  "group": "欧盟"
+ },
+ {
+  "zh": "匈牙利",
+  "en": "Hungary",
+  "group": "欧盟"
+ },
+ {
+  "zh": "爱尔兰",
+  "en": "Ireland",
+  "group": "欧盟"
+ },
+ {
+  "zh": "意大利",
+  "en": "Italy",
+  "group": "欧盟"
+ },
+ {
+  "zh": "拉脱维亚",
+  "en": "Latvia",
+  "group": "欧盟"
+ },
+ {
+  "zh": "罗马尼亚",
+  "en": "Romania",
+  "group": "欧盟"
+ },
+ {
+  "zh": "立陶宛",
+  "en": "Lithuania",
+  "group": "欧盟"
+ },
+ {
+  "zh": "卢森堡",
+  "en": "Luxembourg",
+  "group": "欧盟"
+ },
+ {
+  "zh": "马耳他",
+  "en": "Malta",
+  "group": "欧盟"
+ },
+ {
+  "zh": "荷兰",
+  "en": "Netherlands",
+  "group": "欧盟"
+ },
+ {
+  "zh": "波兰",
+  "en": "Poland",
+  "group": "欧盟"
+ },
+ {
+  "zh": "葡萄牙",
+  "en": "Portugal",
+  "group": "欧盟"
+ },
+ {
+  "zh": "斯洛伐克",
+  "en": "Slovakia",
+  "group": "欧盟"
+ },
+ {
+  "zh": "斯洛文尼亚",
+  "en": "Slovenia",
+  "group": "欧盟"
+ },
+ {
+  "zh": "西班牙",
+  "en": "Spain",
+  "group": "欧盟"
+ },
+ {
+  "zh": "瑞典",
+  "en": "Sweden",
+  "group": "欧盟"
+ },
+ {
+  "zh": "印度尼西亚",
+  "en": "Indonesia",
+  "group": "东盟"
+ },
+ {
+  "zh": "马来西亚",
+  "en": "Malaysia",
+  "group": "东盟"
+ },
+ {
+  "zh": "菲律宾",
+  "en": "Philippines",
+  "group": "东盟"
+ },
+ {
+  "zh": "泰国",
+  "en": "Thailand",
+  "group": "东盟"
+ },
+ {
+  "zh": "新加坡",
+  "en": "Singapore",
+  "group": "东盟"
+ },
+ {
+  "zh": "文莱",
+  "en": "Brunei",
+  "group": "东盟"
+ },
+ {
+  "zh": "柬埔寨",
+  "en": "Cambodia",
+  "group": "东盟"
+ },
+ {
+  "zh": "老挝",
+  "en": "Lao PDR",
+  "group": "东盟"
+ },
+ {
+  "zh": "缅甸",
+  "en": "Myanmar",
+  "group": "东盟"
+ },
+ {
+  "zh": "越南",
+  "en": "Vietnam",
+  "group": "东盟"
+ },
+ {
+  "zh": "中国香港",
+  "en": null,
+  "group": "中国香港"
+ },
+ {
+  "zh": "巴林",
+  "en": "Bahrain",
+  "group": "中东17国"
+ },
+ {
+  "zh": "埃及",
+  "en": "Egypt",
+  "group": "中东17国"
+ },
+ {
+  "zh": "伊朗",
+  "en": "Iran",
+  "group": "中东17国"
+ },
+ {
+  "zh": "伊拉克",
+  "en": "Iraq",
+  "group": "中东17国"
+ },
+ {
+  "zh": "以色列",
+  "en": "Israel",
+  "group": "中东17国"
+ },
+ {
+  "zh": "约旦",
+  "en": "Jordan",
+  "group": "中东17国"
+ },
+ {
+  "zh": "科威特",
+  "en": "Kuwait",
+  "group": "中东17国"
+ },
+ {
+  "zh": "黎巴嫩",
+  "en": "Lebanon",
+  "group": "中东17国"
+ },
+ {
+  "zh": "阿曼",
+  "en": "Oman",
+  "group": "中东17国"
+ },
+ {
+  "zh": "巴勒斯坦",
+  "en": "Palestine",
+  "group": "中东17国"
+ },
+ {
+  "zh": "卡塔尔",
+  "en": "Qatar",
+  "group": "中东17国"
+ },
+ {
+  "zh": "沙特阿拉伯",
+  "en": "Saudi Arabia",
+  "group": "中东17国"
+ },
+ {
+  "zh": "叙利亚",
+  "en": "Syria",
+  "group": "中东17国"
+ },
+ {
+  "zh": "土耳其",
+  "en": "Turkey",
+  "group": "中东17国"
+ },
+ {
+  "zh": "阿联酋",
+  "en": "United Arab Emirates",
+  "group": "中东17国"
+ },
+ {
+  "zh": "也门",
+  "en": "Yemen",
+  "group": "中东17国"
+ },
+ {
+  "zh": "日本",
+  "en": "Japan",
+  "group": "日本"
+ },
+ {
+  "zh": "韩国",
+  "en": "Korea",
+  "group": "韩国"
+ },
+ {
+  "zh": "印度",
+  "en": "India",
+  "group": "印度"
+ },
+ {
+  "zh": "俄罗斯",
+  "en": "Russia",
+  "group": "俄罗斯"
+ },
+ {
+  "zh": "澳大利亚",
+  "en": "Australia",
+  "group": "澳新"
+ },
+ {
+  "zh": "新西兰",
+  "en": "New Zealand",
+  "group": "澳新"
+ },
+ {
+  "zh": "中国台湾",
+  "en": null,
+  "group": "中国台湾"
+ },
+ {
+  "zh": "哈萨克斯坦",
+  "en": "Kazakhstan",
+  "group": "中亚5国"
+ },
+ {
+  "zh": "吉尔吉斯斯坦",
+  "en": "Kyrgyzstan",
+  "group": "中亚5国"
+ },
+ {
+  "zh": "塔吉克斯坦",
+  "en": "Tajikistan",
+  "group": "中亚5国"
+ },
+ {
+  "zh": "乌兹别克斯坦",
+  "en": "Uzbekistan",
+  "group": "中亚5国"
+ },
+ {
+  "zh": "土库曼斯坦",
+  "en": "Turkmenistan",
+  "group": "中亚5国"
+ },
+ {
+  "zh": "加拿大",
+  "en": "Canada",
+  "group": "加拿大"
+ },
+ {
+  "zh": "英国",
+  "en": "United Kingdom",
+  "group": "英国"
+ },
+ {
+  "zh": "墨西哥",
+  "en": "Mexico",
+  "group": "墨西哥"
+ },
+ {
+  "zh": "巴西",
+  "en": "Brazil",
+  "group": "拉美6国"
+ },
+ {
+  "zh": "智利",
+  "en": "Chile",
+  "group": "拉美6国"
+ },
+ {
+  "zh": "哥伦比亚",
+  "en": "Colombia",
+  "group": "拉美6国"
+ },
+ {
+  "zh": "巴拿马",
+  "en": "Panama",
+  "group": "拉美6国"
+ },
+ {
+  "zh": "秘鲁",
+  "en": "Peru",
+  "group": "拉美6国"
+ },
+ {
+  "zh": "阿根廷",
+  "en": "Argentina",
+  "group": "拉美6国"
+ },
+ {
+  "zh": "南非",
+  "en": "South Africa",
+  "group": "非洲8国"
+ },
+ {
+  "zh": "利比里亚",
+  "en": "Liberia",
+  "group": "非洲8国"
+ },
+ {
+  "zh": "阿尔及利亚",
+  "en": "Algeria",
+  "group": "非洲8国"
+ },
+ {
+  "zh": "加纳",
+  "en": "Ghana",
+  "group": "非洲8国"
+ },
+ {
+  "zh": "坦桑尼亚",
+  "en": "Tanzania",
+  "group": "非洲8国"
+ },
+ {
+  "zh": "肯尼亚",
+  "en": "Kenya",
+  "group": "非洲8国"
+ },
+ {
+  "zh": "摩洛哥",
+  "en": "Morocco",
+  "group": "非洲8国"
+ },
+ {
+  "zh": "尼日利亚",
+  "en": "Nigeria",
+  "group": "非洲8国"
+ }
+]

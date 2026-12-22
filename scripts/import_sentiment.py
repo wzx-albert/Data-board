@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
+"""【DEPRECATED 2026-11-27】A股情绪已迁入 DuckDB：原始序列由 etl.py 维护，派生的 sent.* 由 build_sentiment.py 从 DB 读原始→算→写回。本脚本仅历史参考，勿用于日常更新。 
 把导出的底表（csv / xlsx）转成 data/source/sentiment.json
 
 用法
