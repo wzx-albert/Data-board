@@ -14,6 +14,7 @@
   var SENT = (window.SENTIMENT_DATA && window.SENTIMENT_DATA.series) ? window.SENTIMENT_DATA : null;
   var PMI = (window.ECONOMIC_DATA && window.ECONOMIC_DATA.pmi_seasonal) || null;
   var IND_TABLE = window.ECONOMIC_DATA && window.ECONOMIC_DATA.ind_table || null;
+  var CPI_TABLE = window.ECONOMIC_DATA && window.ECONOMIC_DATA.cpi_table || null;
   var FCST = window.FORECAST_DATA || null;
   var EXPORT = window.EXPORT_DATA || null;
   // 纯表格卡：独立占一列，不创建 ECharts 实例、不参与图表初始化
@@ -27,6 +28,10 @@
   function isExportProductCountryTable(chart) { return !!chart.exportProductCountryTable; }
   function isExportCountryProductTable(chart) { return !!chart.exportCountryProductTable; }
   function isExportMap(chart) { return !!chart.exportMap; }
+  function isCpiTable(chart) { return !!chart.cpiTable; }
+  function isCpiSeason(chart) { return !!chart.cpiSeason; }
+  function isCpiYoyTable(chart) { return !!chart.cpiYoyTable; }
+  function isCpiYoyHistory(chart) { return !!chart.cpiYoyHistory; }
   // 占位卡：框架已就位、数据未接入，不创建 ECharts 实例
   function isPlaceholder(chart) { return !!chart.placeholder; }
 
@@ -42,6 +47,25 @@
   };
 
   var FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+
+  /* 中国通胀页：左表（图22）与右图（图23）共用所选月份，任一侧切换两边同步 */
+  var CPI_MONTH = { value: null, subs: [] };
+  function setCpiMonth(m) {
+    CPI_MONTH.value = m;
+    CPI_MONTH.subs.forEach(function (fn) { try { fn(m); } catch (e) {} });
+  }
+  function onCpiMonth(fn) { CPI_MONTH.subs.push(fn); }
+  var CPI_YOY_ITEM = new Map();   // 图25 所选分项 key
+  function cpiYoyKeyOf(chart) {
+    if (!CPI_YOY_ITEM.has(chart.id)) CPI_YOY_ITEM.set(chart.id, "total");
+    return CPI_YOY_ITEM.get(chart.id);
+  }
+  function cpiMonthOf(t) {
+    var months = (t && t.months) || [];
+    if (!months.length) return null;
+    if (CPI_MONTH.value && months.indexOf(CPI_MONTH.value) >= 0) return CPI_MONTH.value;
+    return months[months.length - 1];
+  }
 
   /* tooltip 定位：默认贴在鼠标左下方，避免遮住鼠标处的数据点。
      左/下方空间不足时自动翻到另一侧，保证浮窗始终在画布内。 */
@@ -498,6 +522,8 @@
 
   function buildOption(chart, mode) {
     mode = mode || "raw";
+    if (isCpiSeason(chart)) return buildCpiSeasonOption(chart);
+    if (isCpiYoyHistory(chart)) return buildCpiYoyHistoryOption(chart);
     if (isForecastChart(chart)) return buildForecastOption(chart);
     if (isExportMap(chart)) return buildExportMapOption(chart);
     if (isExportPullWaterfall(chart)) return buildExportPullWaterfallOption(chart);
@@ -723,20 +749,37 @@
     return "rgba(" + r + "," + g + "," + b + "," + a + ")";
   }
 
-  /* 工业利润分行业明细表（样式对齐图19）：分组 | 行业 | 金额（最新一期，仅一列）|
-     同比 / 拉动 / 占比 三组，每组两列热力格（当月、上月）+ 一列变化数据条。
+  /* 工业利润分行业明细表（样式对齐图19，支持切换月份）：
+     分组 | 行业 | 金额（所选月份，仅一列）|
+     同比 / 拉动 / 占比 三组，每组两列热力格（所选月、上月）+ 一列变化数据条。
+     占比 = 行业累计利润 ÷ 当选月规上工业利润总额 × 100；
      热力色阶按组独立取 92 分位并夹在合理区间；变化条以 0 居中、正红负蓝。 */
   function buildIndTable(t) {
     var wrap = el("div", "ind-table-wrap");
+    var months = t.months || [];
+    if (!months.length) return wrap;
+
     var cap = el("div", "ind-table-cap");
-    cap.appendChild(el("span", "", "分行业明细 · " + t.date + "（累计值，亿元）" +
-      (t.prevDate ? " · 较上月 " + t.prevDate : "")));
-    cap.appendChild(el("span", "ind-total", "规上工业利润总额 " +
-      (t.total.amt != null ? fmt(t.total.amt, 0) : "—") + " 亿 · 累计同比 " +
-      (t.total.yoy != null ? fmt(t.total.yoy, 1) + "%" : "—")));
+    var capLeft = el("span", "");
+    var capRight = el("span", "ind-total");
+    cap.appendChild(capLeft);
+    cap.appendChild(capRight);
     wrap.appendChild(cap);
 
     var lg = el("div", "em-toolbar ind-toolbar");
+    var mlab = el("label", "em-month-label");
+    mlab.appendChild(el("span", "", "月份"));
+    var sel = el("select", "pmi-select em-month-select");
+    for (var mi = months.length - 1; mi >= 0; mi--) {
+      var opt = el("option");
+      opt.value = months[mi];
+      opt.textContent = months[mi];
+      sel.appendChild(opt);
+    }
+    sel.value = months[months.length - 1];
+    mlab.appendChild(sel);
+    lg.appendChild(mlab);
+
     var lgx = el("span", "em-legend ind-legend");
     lgx.appendChild(el("span", "ep-lg-cap", "负"));
     lgx.appendChild(el("span", "em-lg-bar ep-lg-bar"));
@@ -744,7 +787,7 @@
     lgx.appendChild(el("span", "ep-bar-sample"));
     lgx.appendChild(el("span", "ep-lg-cap", "变化（当月 − 上月）"));
     lg.appendChild(lgx);
-    lg.appendChild(el("span", "em-unit", "单位：% · 两列数值为热力底色，变化为数据条"));
+    lg.appendChild(el("span", "em-unit", "单位：% · 热力=数值 · 数据条=变化"));
     wrap.appendChild(lg);
 
     var GROUPS = [
@@ -775,107 +818,909 @@
     });
     thead.appendChild(hr1);
     var hr2 = el("tr", "ep-hr2");
+    var dateThs = [];
     GROUPS.forEach(function (g, gi) {
-      hr2.appendChild(el("th", "num" + (gi > 0 ? " ep-gstart" : ""), t.date));
-      hr2.appendChild(el("th", "num", t.prevDate || "上月"));
+      var thCur = el("th", "num" + (gi > 0 ? " ep-gstart" : ""), "");
+      var thPrev = el("th", "num", "上月");
+      hr2.appendChild(thCur);
+      hr2.appendChild(thPrev);
       hr2.appendChild(el("th", "", "变化"));
+      dateThs.push({ cur: thCur, prev: thPrev });
     });
     thead.appendChild(hr2);
     table.appendChild(thead);
     var tbody = el("tbody");
     table.appendChild(tbody);
+    wrap.appendChild(table);
 
     function p92(arr) {
       if (!arr.length) return 0;
       arr.sort(function (a, b) { return a - b; });
       return arr[Math.max(0, Math.floor((arr.length - 1) * 0.92))];
     }
-    var heatCap = GROUPS.map(function (g) {
-      var pos = [], neg = [];
-      t.rows.forEach(function (r) {
-        (r[g.key] || []).forEach(function (v) {
-          if (typeof v === "number" && isFinite(v)) { if (v >= 0) pos.push(v); else neg.push(-v); }
-        });
-      });
-      return {
-        pos: Math.max(g.heatLim.pos[0], Math.min(g.heatLim.pos[1], p92(pos) || g.heatLim.pos[0])),
-        neg: Math.max(g.heatLim.neg[0], Math.min(g.heatLim.neg[1], p92(neg) || g.heatLim.neg[0]))
-      };
-    });
-    var barCap = GROUPS.map(function (g) {
-      var arr = [];
-      t.rows.forEach(function (r) {
-        var a = r[g.key] || [];
-        if (typeof a[0] === "number" && typeof a[1] === "number") arr.push(Math.abs(a[0] - a[1]));
-      });
-      var v = (p92(arr) || 0) * 1.5;
-      return Math.max(g.barLim[0], Math.min(g.barLim[1], v || g.barLim[0]));
-    });
-
-    var HOT = [248, 105, 107], COLD = [88, 136, 196];
-    function paintHeat(td, v, gi) {
-      if (v === null || v === undefined || !isFinite(v)) return;
-      var cap = heatCap[gi];
-      var t2 = Math.pow(Math.min(1, Math.abs(v) / (v >= 0 ? cap.pos : cap.neg)), 0.9);
-      var c = v >= 0 ? HOT : COLD;
-      var r = Math.round(255 + (c[0] - 255) * t2);
-      var g2 = Math.round(255 + (c[1] - 255) * t2);
-      var b = Math.round(255 + (c[2] - 255) * t2);
-      td.style.cssText = "background:rgb(" + r + "," + g2 + "," + b + ");" + (t2 >= 0.72 ? "color:#fff;" : "");
-    }
     function fixed(v, dec) {
       var s2 = Number(v).toFixed(dec);
       return /^-0(\.0+)?$/.test(s2) ? s2.slice(1) : s2;
     }
-    function valCell(v, gi, g, gstart) {
-      var cls = "num ep-v" + (gstart ? " ep-gstart" : "");
-      if (v === null || v === undefined || !isFinite(v)) return el("td", cls, "—");
-      var td = el("td", cls, fixed(v, g.dec) + g.suffix);
-      paintHeat(td, v, gi);
-      return td;
+    var HOT = [248, 105, 107], COLD = [88, 136, 196];
+
+    function seriesOf(r, key, k) {
+      var a = r[key];
+      if (!a || k < 0 || k >= a.length) return null;
+      var v = a[k];
+      return (typeof v === "number" && isFinite(v)) ? v : null;
     }
-    function chgCell(d, gi, g) {
-      if (d === null || d === undefined || !isFinite(d)) return el("td", "num ep-chg", "—");
-      var td = el("td", "num ep-chg");
-      // 0 居中：正数向右伸出、负数向左伸出，满格各占半格
-      var w = Math.max(1, Math.min(100, Math.abs(d) / (barCap[gi] || 1) * 100));
-      var bar = el("span", "ep-bar " + (d >= 0 ? "ep-bar-pos" : "ep-bar-neg"));
-      bar.style.width = (w / 2).toFixed(2) + "%";
-      td.appendChild(bar);
-      td.appendChild(el("span", "ep-bar-txt", fixed(d, 1) + g.barSuffix));
-      td.title = g.label + "变化：" + (d > 0 ? "+" : "") + d.toFixed(2) + g.barSuffix;
-      return td;
+    function shareOf(amt, k) {
+      if (amt === null || k < 0) return null;
+      var tot = t.total && t.total.amt ? t.total.amt[k] : null;
+      if (tot === null || tot === undefined || tot === 0) return null;
+      return amt / tot * 100;
     }
 
-    var groups = [];
-    t.rows.forEach(function (r) { if (groups.indexOf(r.group) < 0) groups.push(r.group); });
-    groups.forEach(function (gp) {
-      var rows = t.rows.filter(function (r) { return r.group === gp; });
-      rows.forEach(function (r, ri) {
-        var tr = el("tr");
-        // 分组列：每组只在首行输出一次，纵向合并整个分组
-        if (ri === 0) {
-          var gc = el("td", "it-group", gp);
-          gc.rowSpan = rows.length;
-          tr.appendChild(gc);
-        }
-        tr.appendChild(el("td", "it-name", r.short || r.name));
-        tr.appendChild(el("td", "num it-amt", r.amt == null ? "—" : fmt(r.amt, 0)));
-        GROUPS.forEach(function (g, gi) {
-          var a = r[g.key] || [];
-          var cur = a[0], prev = a[1];
-          var gs = gi > 0;
-          tr.appendChild(valCell(cur, gi, g, gs));
-          tr.appendChild(valCell(prev, gi, g, false));
-          var d = (typeof cur === "number" && isFinite(cur) &&
-                   typeof prev === "number" && isFinite(prev)) ? cur - prev : null;
-          tr.appendChild(chgCell(d, gi, g));
+    function render(idx) {
+      if (idx < 0 || idx >= months.length) return;
+      var date = months[idx];
+      var prevIdx = idx - 1;
+      var prevDate = prevIdx >= 0 ? months[prevIdx] : null;
+      capLeft.textContent = "分行业明细 · " + date + "（累计值，亿元）" +
+        (prevDate ? " · 较上月 " + prevDate : "");
+      var totAmt = t.total && t.total.amt ? t.total.amt[idx] : null;
+      var totYoy = t.total && t.total.yoy ? t.total.yoy[idx] : null;
+      capRight.textContent = "规上工业利润总额 " +
+        (totAmt != null ? fmt(totAmt, 0) + " 亿" : "—") + " · 累计同比 " +
+        (totYoy != null ? fmt(totYoy, 1) + "%" : "—");
+      dateThs.forEach(function (d) {
+        d.cur.textContent = date;
+        d.prev.textContent = prevDate || "上月";
+      });
+
+      var viewRows = t.rows.map(function (r) {
+        var amtCur = seriesOf(r, "amt", idx);
+        var amtPrev = prevIdx >= 0 ? seriesOf(r, "amt", prevIdx) : null;
+        var item = {
+          short: r.short || r.name, group: r.group, amt: amtCur,
+          yoy: [seriesOf(r, "yoy", idx), seriesOf(r, "yoy", prevIdx)],
+          pull: [seriesOf(r, "pull", idx), seriesOf(r, "pull", prevIdx)],
+          share: [shareOf(amtCur, idx), shareOf(amtPrev, prevIdx)]
+        };
+        return item;
+      });
+
+      var heatCap = GROUPS.map(function (g) {
+        var pos = [], neg = [];
+        viewRows.forEach(function (r) {
+          (r[g.key] || []).forEach(function (v) {
+            if (typeof v === "number" && isFinite(v)) { if (v >= 0) pos.push(v); else neg.push(-v); }
+          });
         });
+        return {
+          pos: Math.max(g.heatLim.pos[0], Math.min(g.heatLim.pos[1], p92(pos) || g.heatLim.pos[0])),
+          neg: Math.max(g.heatLim.neg[0], Math.min(g.heatLim.neg[1], p92(neg) || g.heatLim.neg[0]))
+        };
+      });
+      var barCap = GROUPS.map(function (g) {
+        var arr = [];
+        viewRows.forEach(function (r) {
+          var a = r[g.key] || [];
+          if (typeof a[0] === "number" && typeof a[1] === "number") arr.push(Math.abs(a[0] - a[1]));
+        });
+        var v = (p92(arr) || 0) * 1.5;
+        return Math.max(g.barLim[0], Math.min(g.barLim[1], v || g.barLim[0]));
+      });
+
+      function paintHeat(td, v, gi) {
+        if (v === null || v === undefined || !isFinite(v)) return;
+        var c = heatCap[gi];
+        var t2 = Math.pow(Math.min(1, Math.abs(v) / (v >= 0 ? c.pos : c.neg)), 0.9);
+        var col = v >= 0 ? HOT : COLD;
+        var r = Math.round(255 + (col[0] - 255) * t2);
+        var g2 = Math.round(255 + (col[1] - 255) * t2);
+        var b = Math.round(255 + (col[2] - 255) * t2);
+        td.style.cssText = "background:rgb(" + r + "," + g2 + "," + b + ");" + (t2 >= 0.72 ? "color:#fff;" : "");
+      }
+      function valCell(v, gi, g, gstart) {
+        var cls = "num ep-v" + (gstart ? " ep-gstart" : "");
+        if (v === null || v === undefined || !isFinite(v)) return el("td", cls, "—");
+        var td = el("td", cls, fixed(v, g.dec) + g.suffix);
+        paintHeat(td, v, gi);
+        return td;
+      }
+      function chgCell(d, gi, g) {
+        if (d === null || d === undefined || !isFinite(d)) return el("td", "num ep-chg", "—");
+        var td = el("td", "num ep-chg");
+        // 0 居中：正数向右伸出、负数向左伸出，满格各占半格
+        var w = Math.max(1, Math.min(100, Math.abs(d) / (barCap[gi] || 1) * 100));
+        var bar = el("span", "ep-bar " + (d >= 0 ? "ep-bar-pos" : "ep-bar-neg"));
+        bar.style.width = (w / 2).toFixed(2) + "%";
+        td.appendChild(bar);
+        td.appendChild(el("span", "ep-bar-txt", fixed(d, 1) + g.barSuffix));
+        td.title = g.label + "变化：" + (d > 0 ? "+" : "") + d.toFixed(2) + g.barSuffix;
+        return td;
+      }
+
+      tbody.innerHTML = "";
+      var groups = [];
+      viewRows.forEach(function (r) { if (groups.indexOf(r.group) < 0) groups.push(r.group); });
+      groups.forEach(function (gp) {
+        var rows = viewRows.filter(function (r) { return r.group === gp; });
+        rows.forEach(function (r, ri) {
+          var tr = el("tr");
+          // 分组列：每组只在首行输出一次，纵向合并整个分组
+          if (ri === 0) {
+            var gc = el("td", "it-group", gp);
+            gc.rowSpan = rows.length;
+            tr.appendChild(gc);
+          }
+          tr.appendChild(el("td", "it-name", r.short || r.name));
+          tr.appendChild(el("td", "num it-amt", r.amt == null ? "—" : fmt(r.amt, 0)));
+          GROUPS.forEach(function (g, gi) {
+            var a = r[g.key] || [];
+            var cur = a[0], prev = a[1];
+            var gs = gi > 0;
+            tr.appendChild(valCell(cur, gi, g, gs));
+            tr.appendChild(valCell(prev, gi, g, false));
+            var d = (typeof cur === "number" && isFinite(cur) &&
+                     typeof prev === "number" && isFinite(prev)) ? cur - prev : null;
+            tr.appendChild(chgCell(d, gi, g));
+          });
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    sel.addEventListener("change", function () {
+      var idx = months.indexOf(sel.value);
+      if (idx >= 0) render(idx);
+    });
+    render(months.length - 1);
+    return wrap;
+  }
+
+  /* 中国通胀 · CPI 分项表（图 22）：指标 | 当月环比（所选月份）。
+     上方下拉切换月份；环比热力底色正红负蓝（按当月中位数幅度定色阶上限），
+     分组行（一、食品烟酒…八、）加粗带底色，细项缩进。 */
+  function buildCpiTable(t) {
+    var wrap = el("div", "ind-table-wrap cpi-table-wrap");
+    var months = t.months || [];
+    if (!months.length) return wrap;
+
+    var cap = el("div", "ind-table-cap");
+    var capLeft = el("span", "");
+    var capRight = el("span", "ind-total");
+    cap.appendChild(capLeft);
+    cap.appendChild(capRight);
+    wrap.appendChild(cap);
+
+    var lg = el("div", "em-toolbar ind-toolbar");
+    var mlab = el("label", "em-month-label");
+    mlab.appendChild(el("span", "", "月份"));
+    var sel = el("select", "pmi-select em-month-select");
+    for (var mi = months.length - 1; mi >= 0; mi--) {
+      var opt = el("option");
+      opt.value = months[mi];
+      opt.textContent = months[mi];
+      sel.appendChild(opt);
+    }
+    var curMonth = cpiMonthOf(t);
+    CPI_MONTH.value = curMonth;
+    sel.value = curMonth;
+    mlab.appendChild(sel);
+    lg.appendChild(mlab);
+    lg.appendChild(el("span", "em-unit", "单位：% · 底色越深幅度越大（红=上涨，蓝=下降）"));
+    wrap.appendChild(lg);
+
+    var table = el("table", "ep-table ind-ep-table cpi-ep-table");
+    var thead = el("thead");
+    var hr = el("tr", "ep-hr1");
+    hr.appendChild(el("th", "ind-th-name", "指标"));
+    var valTh = el("th", "ind-th-amt", "环比");
+    hr.appendChild(valTh);
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el("tbody");
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+
+    var HOT = [248, 105, 107], COLD = [88, 136, 196];
+    function fixed(v, dec) {
+      var s2 = Number(v).toFixed(dec);
+      return /^-0(\.0+)?$/.test(s2) ? s2.slice(1) : s2;
+    }
+    function p92(arr) {
+      if (!arr.length) return 0;
+      arr.sort(function (a, b) { return a - b; });
+      return arr[Math.max(0, Math.floor((arr.length - 1) * 0.92))];
+    }
+    function signed(v) { return (v > 0 ? "+" : "") + Number(v).toFixed(1) + "%"; }
+
+    function render(idx) {
+      if (idx < 0 || idx >= months.length) return;
+      var date = months[idx];
+      capLeft.textContent = "CPI 分项 · " + date + " 当月环比";
+      valTh.textContent = "环比（" + date + "）";
+      var head = t.rows[0] || {};
+      var hv = head.mom ? head.mom[idx] : null;
+      var hy = head.yoy ? head.yoy[idx] : null;
+      capRight.textContent = "CPI 环比 " + (hv == null ? "—" : signed(hv)) +
+        " · 同比 " + (hy == null ? "—" : signed(hy));
+
+      var pos = [], neg = [];
+      t.rows.forEach(function (r) {
+        var v = r.mom ? r.mom[idx] : null;
+        if (typeof v === "number" && isFinite(v)) {
+          if (v > 0) pos.push(v); else if (v < 0) neg.push(-v);
+        }
+      });
+      var capP = Math.max(0.2, Math.min(3, p92(pos) || 0.5));
+      var capN = Math.max(0.2, Math.min(3, p92(neg) || 0.5));
+
+      tbody.innerHTML = "";
+      t.rows.forEach(function (r) {
+        var tr = el("tr");
+        tr.appendChild(el("td", "it-name cpi-name cpi-lv-" + (r.level || "item"), r.name));
+        var v = r.mom ? r.mom[idx] : null;
+        var vc = el("td", "num ep-v cpi-val");
+        if (typeof v === "number" && isFinite(v)) {
+          vc.textContent = fixed(v, 1) + "%";
+          if (v !== 0) {
+            var t2 = Math.pow(Math.min(1, Math.abs(v) / (v > 0 ? capP : capN)), 0.7);
+            var col = v >= 0 ? HOT : COLD;
+            var rr = Math.round(255 + (col[0] - 255) * t2);
+            var gg = Math.round(255 + (col[1] - 255) * t2);
+            var bb = Math.round(255 + (col[2] - 255) * t2);
+            vc.style.cssText = "background:rgb(" + rr + "," + gg + "," + bb + ");" +
+              (t2 >= 0.72 ? "color:#fff;" : "");
+          } else {
+            vc.style.color = "#8a919e";
+          }
+          vc.title = r.name + " " + date + " 环比：" + signed(v);
+        } else {
+          vc.textContent = "—";
+        }
+        tr.appendChild(vc);
         tbody.appendChild(tr);
       });
+    }
+
+    sel.addEventListener("change", function () {
+      setCpiMonth(sel.value);
     });
-    wrap.appendChild(table);
+    onCpiMonth(function (m) {
+      if (sel.value !== m) sel.value = m;
+      var i2 = months.indexOf(m);
+      if (i2 >= 0) render(i2);
+    });
+    render(months.indexOf(curMonth));
     return wrap;
+  }
+
+  function buildCpiTableCard(chart) {
+    var card = el("section", "card ind-card cpi-card");
+    card.dataset.chartId = chart.id;
+
+    var head = el("div", "card-head");
+    head.appendChild(el("div", "card-id", chart.id));
+    var tw = el("div", "card-title-wrap");
+    tw.appendChild(el("h2", "card-title", chart.title));
+    tw.appendChild(el("div", "card-sub", chart.subtitle || ""));
+    head.appendChild(tw);
+    card.appendChild(head);
+
+    if (CPI_TABLE && CPI_TABLE.rows) {
+      var scroll = el("div", "ind-table-scroll");
+      scroll.appendChild(buildCpiTable(CPI_TABLE));
+      card.appendChild(scroll);
+    } else {
+      var empty = el("div", "placeholder-body");
+      empty.appendChild(el("div", "placeholder-text", "暂无 CPI 数据，请先运行 build_data.py"));
+      card.appendChild(empty);
+    }
+
+    var foot = el("div", "card-foot");
+    foot.appendChild(el("span", "src", "数据来源：" + (chart.source || "—")));
+    if (chart.note) foot.appendChild(el("span", "note", chart.note));
+    if (chart.channel) foot.appendChild(el("span", "channel", chart.channel));
+    var last = CPI_TABLE ? CPI_TABLE.date : "";
+    foot.appendChild(el("span", "latest num", "最新 " + last));
+    card.dataset.latest = last;
+    card.appendChild(foot);
+    return card;
+  }
+
+  /* 中国通胀 · CPI 分项同比表（图 24）：指标 | 当月同比 | 上月同比 | 变化。
+     与图 22 共用所选月份；当月/上月用红蓝热力（同一色阶），变化用 0 居中数据条。 */
+  function buildCpiYoyTable(t) {
+    var wrap = el("div", "ind-table-wrap cpi-yoy-wrap");
+    var months = t.months || [];
+    if (!months.length) return wrap;
+
+    var cap = el("div", "ind-table-cap");
+    var capLeft = el("span", "");
+    var capRight = el("span", "ind-total");
+    cap.appendChild(capLeft);
+    cap.appendChild(capRight);
+    wrap.appendChild(cap);
+
+    var lg = el("div", "em-toolbar ind-toolbar");
+    var mlab = el("label", "em-month-label");
+    mlab.appendChild(el("span", "", "月份"));
+    var sel = el("select", "pmi-select em-month-select");
+    for (var mi = months.length - 1; mi >= 0; mi--) {
+      var opt = el("option");
+      opt.value = months[mi];
+      opt.textContent = months[mi];
+      sel.appendChild(opt);
+    }
+    var curMonth = cpiMonthOf(t);
+    CPI_MONTH.value = curMonth;
+    sel.value = curMonth;
+    mlab.appendChild(sel);
+    lg.appendChild(mlab);
+
+    var lgx = el("span", "em-legend ind-legend");
+    lgx.appendChild(el("span", "ep-lg-cap", "负"));
+    lgx.appendChild(el("span", "em-lg-bar ep-lg-bar"));
+    lgx.appendChild(el("span", "ep-lg-cap", "正"));
+    lgx.appendChild(el("span", "ep-bar-sample"));
+    lgx.appendChild(el("span", "ep-lg-cap", "变化（当月−上月）"));
+    lg.appendChild(lgx);
+    lg.appendChild(el("span", "em-unit", "单位：% · 底色=同比 · 条=变化"));
+    wrap.appendChild(lg);
+
+    var table = el("table", "ep-table ind-ep-table cpi-ep-table cpi-yoy-table");
+    var thead = el("thead");
+    var hr = el("tr", "ep-hr1");
+    hr.appendChild(el("th", "ind-th-name", "指标"));
+    var thCur = el("th", "ind-th-amt", "当月");
+    var thPrev = el("th", "ind-th-amt", "上月");
+    var thChg = el("th", "ind-th-amt ind-th-chg", "变化");
+    hr.appendChild(thCur);
+    hr.appendChild(thPrev);
+    hr.appendChild(thChg);
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el("tbody");
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+
+    var HOT = [248, 105, 107], COLD = [88, 136, 196];
+    function fixed(v, dec) {
+      var s2 = Number(v).toFixed(dec);
+      return /^-0(\.0+)?$/.test(s2) ? s2.slice(1) : s2;
+    }
+    function p92(arr) {
+      if (!arr.length) return 0;
+      arr.sort(function (a, b) { return a - b; });
+      return arr[Math.max(0, Math.floor((arr.length - 1) * 0.92))];
+    }
+    function signed(v) { return (v > 0 ? "+" : "") + Number(v).toFixed(1) + "%"; }
+
+    function render(idx) {
+      if (idx < 0 || idx >= months.length) return;
+      var date = months[idx];
+      var prev = idx > 0 ? months[idx - 1] : null;
+      capLeft.textContent = "CPI 分项 · " + date + " 同比";
+      thCur.textContent = "当月（" + date + "）";
+      thPrev.textContent = "上月（" + (prev || "—") + "）";
+      var head = t.rows[0] || {};
+      var hv = head.yoy ? head.yoy[idx] : null;
+      var hp = (idx > 0 && head.yoy) ? head.yoy[idx - 1] : null;
+      capRight.textContent = "CPI 同比 " + (hv == null ? "—" : signed(hv)) +
+        " · 上月 " + (hp == null ? "—" : signed(hp));
+
+      // 热力色阶：当月与上月共用（按正、负幅度各自 92 分位），上下两列的冷暖可直接比较
+      var pos = [], neg = [];
+      t.rows.forEach(function (r) {
+        if (!r.yoy) return;
+        [r.yoy[idx], idx > 0 ? r.yoy[idx - 1] : null].forEach(function (v) {
+          if (typeof v === "number" && isFinite(v)) {
+            if (v > 0) pos.push(v); else if (v < 0) neg.push(-v);
+          }
+        });
+      });
+      var capP = Math.max(0.5, Math.min(10, p92(pos) || 1));
+      var capN = Math.max(0.5, Math.min(10, p92(neg) || 1));
+
+      var chgAbs = [];
+      t.rows.forEach(function (r) {
+        if (!r.yoy) return;
+        var c = r.yoy[idx], p2 = idx > 0 ? r.yoy[idx - 1] : null;
+        if (typeof c === "number" && typeof p2 === "number" && isFinite(c) && isFinite(p2)) {
+          chgAbs.push(Math.abs(c - p2));
+        }
+      });
+      var chgCap = Math.max(0.2, Math.min(3, p92(chgAbs) || 0.5));
+
+      function yoyCell(v, tip) {
+        var td = el("td", "num ep-v cpi-yoy-val");
+        if (typeof v !== "number" || !isFinite(v)) {
+          td.textContent = "—";
+          td.title = tip + "：—";
+          return td;
+        }
+        td.textContent = fixed(v, 1) + "%";
+        if (v !== 0) {
+          var t2 = Math.pow(Math.min(1, Math.abs(v) / (v > 0 ? capP : capN)), 0.7);
+          var col = v >= 0 ? HOT : COLD;
+          var rr = Math.round(255 + (col[0] - 255) * t2);
+          var gg = Math.round(255 + (col[1] - 255) * t2);
+          var bb = Math.round(255 + (col[2] - 255) * t2);
+          td.style.cssText = "background:rgb(" + rr + "," + gg + "," + bb + ");" +
+            (t2 >= 0.72 ? "color:#fff;" : "");
+        } else {
+          td.style.color = "#8a919e";
+        }
+        td.title = tip + "：" + signed(v);
+        return td;
+      }
+
+      function chgCell(d, tip) {
+        if (d === null || d === undefined || !isFinite(d)) {
+          var td0 = el("td", "num ep-chg", "—");
+          td0.title = tip + "：—";
+          return td0;
+        }
+        var td = el("td", "num ep-chg");
+        var w = Math.max(1, Math.min(100, Math.abs(d) / chgCap * 100));
+        var bar = el("span", "ep-bar " + (d >= 0 ? "ep-bar-pos" : "ep-bar-neg"));
+        bar.style.width = (w / 2).toFixed(2) + "%";
+        td.appendChild(bar);
+        td.appendChild(el("span", "ep-bar-txt", fixed(d, 1) + "%"));
+        td.title = tip + "：" + (d > 0 ? "+" : "") + d.toFixed(2) + "pp";
+        return td;
+      }
+
+      tbody.innerHTML = "";
+      t.rows.forEach(function (r) {
+        var tr = el("tr");
+        tr.appendChild(el("td", "it-name cpi-name cpi-lv-" + (r.level || "item"), r.name));
+        var cur = r.yoy ? r.yoy[idx] : null;
+        var prv = (idx > 0 && r.yoy) ? r.yoy[idx - 1] : null;
+        tr.appendChild(yoyCell(cur, r.name + " · " + date + " 同比"));
+        tr.appendChild(yoyCell(prv, r.name + " · " + (prev || "上月") + " 同比"));
+        var d = (typeof cur === "number" && typeof prv === "number" &&
+                 isFinite(cur) && isFinite(prv)) ? cur - prv : null;
+        tr.appendChild(chgCell(d, r.name + " · 同比变化"));
+        tbody.appendChild(tr);
+      });
+    }
+
+    sel.addEventListener("change", function () { setCpiMonth(sel.value); });
+    onCpiMonth(function (m) {
+      if (sel.value !== m) sel.value = m;
+      var i2 = months.indexOf(m);
+      if (i2 >= 0) render(i2);
+    });
+    render(months.indexOf(curMonth));
+    return wrap;
+  }
+
+  function buildCpiYoyTableCard(chart) {
+    var card = el("section", "card ind-card cpi-card cpi-yoy-card");
+    card.dataset.chartId = chart.id;
+
+    var head = el("div", "card-head");
+    head.appendChild(el("div", "card-id", chart.id));
+    var tw = el("div", "card-title-wrap");
+    tw.appendChild(el("h2", "card-title", chart.title));
+    tw.appendChild(el("div", "card-sub", chart.subtitle || ""));
+    head.appendChild(tw);
+    card.appendChild(head);
+
+    if (CPI_TABLE && CPI_TABLE.rows) {
+      var scroll = el("div", "ind-table-scroll");
+      scroll.appendChild(buildCpiYoyTable(CPI_TABLE));
+      card.appendChild(scroll);
+    } else {
+      var empty = el("div", "placeholder-body");
+      empty.appendChild(el("div", "placeholder-text", "暂无 CPI 数据，请先运行 build_data.py"));
+      card.appendChild(empty);
+    }
+
+    var foot = el("div", "card-foot");
+    foot.appendChild(el("span", "src", "数据来源：" + (chart.source || "—")));
+    if (chart.note) foot.appendChild(el("span", "note", chart.note));
+    if (chart.channel) foot.appendChild(el("span", "channel", chart.channel));
+    var last = CPI_TABLE ? CPI_TABLE.date : "";
+    foot.appendChild(el("span", "latest num", "最新 " + last));
+    card.dataset.latest = last;
+    card.appendChild(foot);
+    return card;
+  }
+
+  /* 中国通胀 · 单一分项同比历史走势（图 25）：下拉选择 41 项中的任一项，画其同比历史曲线。 */
+  function buildCpiYoyHistoryOption(chart) {
+    var t = CPI_TABLE;
+    if (!t || !t.rows || !t.months || !t.months.length) {
+      return { title: { text: "暂无 CPI 数据", left: "center", top: "middle",
+        textStyle: { color: "#949ba6", fontSize: 12, fontWeight: "normal" } } };
+    }
+    var key = cpiYoyKeyOf(chart);
+    var row = null;
+    t.rows.forEach(function (r) { if (r.key === key) row = r; });
+    if (!row) row = t.rows[0];
+    var months = t.months, yoy = row.yoy || [];
+    var start = 0;
+    while (start < months.length && (typeof yoy[start] !== "number" || !isFinite(yoy[start]))) start++;
+    if (start >= months.length) start = 0;
+    var xs = [], ys = [];
+    for (var i = start; i < months.length; i++) {
+      xs.push(months[i]);
+      ys.push(typeof yoy[i] === "number" && isFinite(yoy[i]) ? yoy[i] : null);
+    }
+    var LINE = "#c8362f";
+    return {
+      animationDuration: 480,
+      textStyle: { fontFamily: FONT },
+      grid: { left: 8, right: 20, top: 26, bottom: 44, containLabel: true },
+      tooltip: {
+        trigger: "axis",
+        position: tooltipPos,
+        backgroundColor: "rgba(255,255,255,.98)",
+        borderColor: "#e2e5ea", borderWidth: 1, padding: [9, 12],
+        textStyle: { color: "#1a1f29", fontSize: 12 },
+        extraCssText: "box-shadow:0 6px 20px rgba(20,28,45,.10);border-radius:8px;",
+        axisPointer: { type: "line", lineStyle: { color: "#c3cbd8", width: 1, type: "dashed" } },
+        formatter: function (params) {
+          if (!params || !params.length) return "";
+          var p0 = params[0];
+          if (p0.value === null || p0.value === undefined) return "";
+          return '<div style="font-size:12px;font-weight:600;color:#1a1f29">' + p0.axisValue + "</div>" +
+            '<div style="display:flex;gap:16px;justify-content:space-between;margin-top:3px">' +
+            '<span style="color:#5f6773">' + p0.marker + row.name + " 同比</span>" +
+            '<span style="font-weight:600;font-variant-numeric:tabular-nums">' + fmt(p0.value, 1) +
+            '<span style="color:#949ba6;font-weight:400;font-size:11px"> %</span></span></div>';
+        }
+      },
+      xAxis: {
+        type: "category", data: xs, boundaryGap: false,
+        axisLine: { lineStyle: { color: "#e2e5ea" } }, axisTick: { show: false },
+        axisLabel: { color: "#949ba6", fontSize: 11, margin: 10 },
+        splitLine: { show: false }
+      },
+      yAxis: {
+        type: "value", scale: true,
+        axisLine: { show: false }, axisTick: { show: false },
+        axisLabel: { color: "#949ba6", fontSize: 11,
+          formatter: function (v) { return (v > 0 ? "+" : "") + v + "%"; } },
+        splitLine: { lineStyle: { color: "#eef0f4" } }
+      },
+      dataZoom: [
+        { type: "inside", start: 0, end: 100, throttle: 60 },
+        { type: "slider", start: 0, end: 100, height: 16, bottom: 4,
+          borderColor: "transparent", backgroundColor: "#f6f7fa",
+          fillerColor: "rgba(30,75,143,.13)", handleSize: "90%",
+          handleStyle: { color: "#fff", borderColor: "#aab4c4", borderWidth: 1 },
+          moveHandleSize: 5, moveHandleStyle: { color: "#c9d1de" },
+          dataBackground: { lineStyle: { color: "#c2cad6", width: 1 }, areaStyle: { color: "#eceff5" } },
+          selectedDataBackground: { lineStyle: { color: "#6f8ab5", width: 1 }, areaStyle: { color: "rgba(30,75,143,.14)" } },
+          textStyle: { color: "#a4abb6", fontSize: 10 }, brushSelect: false }
+      ],
+      series: [{
+        name: row.name + " 同比",
+        type: "line", data: ys,
+        symbol: "circle", symbolSize: 5, showSymbol: false,
+        smooth: 0.15, connectNulls: false,
+        lineStyle: { color: LINE, width: 2.2 },
+        itemStyle: { color: LINE },
+        areaStyle: {
+          color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [{ offset: 0, color: "rgba(200,54,47,.16)" },
+                         { offset: 1, color: "rgba(200,54,47,.01)" }] }
+        },
+        markLine: {
+          silent: true, symbol: "none", animation: false,
+          lineStyle: { color: "#c3cbd8", type: "dashed", width: 1 },
+          label: { show: false }, data: [{ yAxis: 0 }]
+        }
+      }]
+    };
+  }
+
+  function buildCpiYoyHistoryCard(chart) {
+    var card = el("section", "card cpi-yoy-hist-card");
+    card.dataset.chartId = chart.id;
+
+    var head = el("div", "card-head");
+    head.appendChild(el("div", "card-id", chart.id));
+    var tw = el("div", "card-title-wrap");
+    tw.appendChild(el("h2", "card-title", chart.title));
+    tw.appendChild(el("div", "card-sub", chart.subtitle || ""));
+    head.appendChild(tw);
+    card.appendChild(head);
+
+    var t = CPI_TABLE;
+    var rows = (t && t.rows) || [];
+    var curKey = cpiYoyKeyOf(chart);
+
+    var bar = el("div", "em-toolbar cpi-yoy-toolbar");
+    var mlab = el("label", "em-month-label");
+    mlab.appendChild(el("span", "", "分项"));
+    var sel = el("select", "pmi-select em-month-select cpi-yoy-select");
+    var grp = null;
+    rows.forEach(function (r) {
+      if (r.level === "group") {
+        grp = document.createElement("optgroup");
+        grp.label = r.name;
+        sel.appendChild(grp);
+        var og = document.createElement("option");
+        og.value = r.key;
+        og.textContent = r.name;
+        grp.appendChild(og);
+      } else {
+        if (!grp) {
+          grp = document.createElement("optgroup");
+          grp.label = "总量与主要分类";
+          sel.appendChild(grp);
+        }
+        var o = document.createElement("option");
+        o.value = r.key;
+        o.textContent = r.name;
+        grp.appendChild(o);
+      }
+    });
+    if (!rows.some(function (r) { return r.key === curKey; })) curKey = rows.length ? rows[0].key : "";
+    sel.value = curKey;
+    mlab.appendChild(sel);
+    bar.appendChild(mlab);
+    bar.appendChild(el("span", "em-unit", "单位：% · 同比走势（自该项有数据的首月起）"));
+    card.appendChild(bar);
+
+    var chartDiv = el("div", "chart cpi-yoy-hist-chart");
+    chartDiv.id = "chart-" + chart.id;
+    card.appendChild(chartDiv);
+
+    sel.addEventListener("change", function () {
+      CPI_YOY_ITEM.set(chart.id, sel.value);
+      var inst = instances.get(chart.id);
+      if (inst) inst.setOption(buildCpiYoyHistoryOption(chart), true);
+    });
+
+    var foot = el("div", "card-foot");
+    foot.appendChild(el("span", "src", "数据来源：" + (chart.source || "—")));
+    if (chart.note) foot.appendChild(el("span", "note", chart.note));
+    if (chart.channel) foot.appendChild(el("span", "channel", chart.channel));
+    var last = t ? t.date : "";
+    foot.appendChild(el("span", "latest num", "最新 " + last));
+    card.dataset.latest = last;
+    card.appendChild(foot);
+    return card;
+  }
+
+  /* 中国通胀 · CPI 分项环比季节性（图 23）：与图 22 并排、共用所选月份。
+     每行一个分项：柱=当月环比（红涨蓝跌），圆点=过去 10 年同月环比，看当月值在历史同期中的位置。 */
+  function buildCpiSeasonOption(chart) {
+    var t = CPI_TABLE;
+    if (!t || !t.rows || !t.months || !t.months.length) {
+      return { title: { text: "暂无 CPI 数据", left: "center", top: "middle",
+        textStyle: { color: "#949ba6", fontSize: 12, fontWeight: "normal" } } };
+    }
+    var rows = t.rows, months = t.months;
+    var cur = cpiMonthOf(t);
+    var idx = months.indexOf(cur);
+    if (idx < 0) idx = months.length - 1;
+    var mnum = parseInt(cur.slice(5, 7), 10);
+    var HOT = "#ef6a6c", COLD = "#5888c4", NIL = "#b8c0cc";
+
+    function rawDot(name, pv, ri, yr, ym) {
+      return { name: name, value: [pv, ri, yr, pv], year: yr, month: ym, real: pv };
+    }
+    var barData = [], dots = [], all = [];
+    rows.forEach(function (r, ri) {
+      var v = r.mom ? r.mom[idx] : null;
+      var ok = (typeof v === "number" && isFinite(v));
+      if (ok) all.push(v);
+      barData.push({
+        name: r.name, value: [ok ? v : null, ri],
+        itemStyle: { color: ok ? "#1a1f29" : NIL }
+      });
+      for (var k = 1; k <= 10; k++) {
+        var j = idx - k * 12;
+        if (j < 0) break;
+        var pv = r.mom ? r.mom[j] : null;
+        if (typeof pv !== "number" || !isFinite(pv)) continue;
+        all.push(pv);
+        dots.push(rawDot(r.name, pv, ri, parseInt(months[j].slice(0, 4), 10), months[j]));
+      }
+    });
+
+    // 稳健横轴：按 |值| 的 96 分位定对称范围（至少覆盖当月最大幅度），
+    // 避免个别年份的极端值（如鲜菜 -13%）把主体尺度压扁；超范围的点折叠成边缘三角。
+    var absv = all.map(function (x) { return Math.abs(x); }).sort(function (a2, b2) { return a2 - b2; });
+    var p96 = absv.length ? absv[Math.min(absv.length - 1, Math.floor((absv.length - 1) * 0.96))] : 1;
+    var maxCur = 0;
+    barData.forEach(function (d) {
+      if (typeof d.value[0] === "number") maxCur = Math.max(maxCur, Math.abs(d.value[0]));
+    });
+    var cap = Math.max(2, Math.ceil(Math.max(p96, maxCur + 0.35)));
+    if (cap > 6) cap = Math.ceil(cap / 2) * 2;      // 大跨度取偶数，刻度步长 2
+    var xstep = cap > 6 ? 2 : 1;
+    var xmin = -cap, xmax = cap;
+    dots.forEach(function (d) {
+      var rv = d.real !== undefined ? d.real : d.value[0];
+      if (rv > cap) {
+        d.value[0] = cap; d.ov = 1; d.symbol = "triangle"; d.symbolRotate = 90; d.symbolSize = 8;
+        d.itemStyle = { color: "rgba(120,137,163,.66)" };
+      } else if (rv < -cap) {
+        d.value[0] = -cap; d.ov = -1; d.symbol = "triangle"; d.symbolRotate = -90; d.symbolSize = 8;
+        d.itemStyle = { color: "rgba(120,137,163,.66)" };
+      }
+    });
+
+    function pct(v) {
+      var s2 = Number(v).toFixed(1);
+      if (/^-0(\.0+)?$/.test(s2)) s2 = s2.slice(1);
+      return (v > 0 ? "+" : "") + s2 + "%";
+    }
+    function colOf(v) { return v > 0 ? HOT : (v < 0 ? COLD : "#8a919e"); }
+
+    return {
+      animationDuration: 420,
+      textStyle: { fontFamily: FONT },
+      grid: { left: 10, right: 26, top: 10, bottom: 28, containLabel: true },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow", shadowStyle: { color: "rgba(30,75,143,.055)" } },
+        position: tooltipPos,
+        backgroundColor: "rgba(255,255,255,.98)",
+        borderColor: "#e2e5ea", borderWidth: 1, padding: [9, 12],
+        textStyle: { color: "#1a1f29", fontSize: 12 },
+        extraCssText: "box-shadow:0 6px 20px rgba(20,28,45,.10);border-radius:8px;max-width:330px;",
+        formatter: function (params) {
+          if (!params || !params.length) return "";
+          var ri = -1;
+          params.forEach(function (pp) {
+            if (pp.seriesName === "当月环比" && pp.value && typeof pp.value[1] === "number") ri = pp.value[1];
+          });
+          if (ri < 0 && params[0].value && typeof params[0].value[1] === "number") ri = params[0].value[1];
+          var r = rows[ri];
+          if (!r) return "";
+          var v = r.mom ? r.mom[idx] : null;
+          var ok = (typeof v === "number" && isFinite(v));
+          var head = '<div style="font-size:12px;font-weight:600;color:#1a1f29">' + r.name +
+            '<span style="font-weight:400;color:#949ba6"> · ' + cur + "</span></div>";
+          var now = '<div style="display:flex;gap:16px;justify-content:space-between;align-items:baseline;margin-top:5px">' +
+            '<span style="color:#5f6773"><span style="display:inline-block;width:3px;height:11px;vertical-align:-1px;margin-right:6px;background:' +
+            (ok ? "#1a1f29" : NIL) + '"></span>当月环比</span>' +
+            '<span style="font-weight:700;font-size:14px;color:' + (ok ? colOf(v) : "#8a919e") + '">' +
+            (ok ? pct(v) : "—") + "</span></div>";
+          var hist = [];
+          for (var k = 1; k <= 10; k++) {
+            var j = idx - k * 12;
+            if (j < 0) break;
+            var pv = r.mom ? r.mom[j] : null;
+            if (typeof pv !== "number" || !isFinite(pv)) continue;
+            hist.push({ year: parseInt(months[j].slice(0, 4), 10), v: pv });
+          }
+          var body = "";
+          if (hist.length) {
+            var vs = hist.map(function (x) { return x.v; });
+            var avg = vs.reduce(function (a, b) { return a + b; }, 0) / vs.length;
+            var mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
+            body = '<div style="margin-top:7px;padding-top:6px;border-top:1px solid #eef0f4">' +
+              '<div style="font-size:11px;color:#949ba6;margin-bottom:3px">过去 ' + hist.length +
+              " 年同期（" + mnum + " 月）</div>" +
+              '<div style="display:grid;grid-template-columns:repeat(2,auto);column-gap:18px;row-gap:2px;font-size:11.5px">' +
+              hist.map(function (x) {
+                return '<span style="display:flex;justify-content:space-between;gap:10px">' +
+                  '<span style="color:#949ba6">' + x.year + "</span>" +
+                  '<span style="font-variant-numeric:tabular-nums;font-weight:600;color:' + colOf(x.v) + '">' + pct(x.v) + "</span></span>";
+              }).join("") + "</div>" +
+              '<div style="margin-top:5px;font-size:11px;color:#949ba6">区间 ' + pct(mn) + " ~ " + pct(mx) +
+              " · 均值 " + pct(avg) + "</div></div>";
+          }
+          return head + now + body;
+        }
+      },
+      xAxis: {
+        type: "value", min: xmin, max: xmax, interval: xstep,
+        axisLine: { show: false }, axisTick: { show: false },
+        axisLabel: { color: "#949ba6", fontSize: 10.5,
+          formatter: function (v) { return (v > 0 ? "+" : "") + v + "%"; } },
+        splitLine: { lineStyle: { color: "#eef0f4" } }
+      },
+      yAxis: {
+        type: "category", inverse: true,
+        data: rows.map(function (r) { return r.name; }),
+        axisLine: { show: false }, axisTick: { show: false },
+        splitLine: { show: true, lineStyle: { color: "#f4f6f9" } },
+        axisLabel: {
+          interval: 0, margin: 10,
+          formatter: function (name, i) {
+            var r = rows[i] || {};
+            if (r.level === "total") return "{t|" + name + "}";
+            if (r.level === "group") return "{g|" + name + "}";
+            return "{i|　" + name + "}";
+          },
+          rich: {
+            t: { color: "#141a24", fontWeight: 700, fontSize: 12 },
+            g: { color: "#2a3240", fontWeight: 600, fontSize: 11.5 },
+            i: { color: "#4a5361", fontWeight: 400, fontSize: 11 }
+          }
+        }
+      },
+      series: [
+        {
+          name: "当月环比", type: "scatter", z: 10,
+          symbol: "rect", symbolSize: [3, 13],
+          itemStyle: { color: "#1a1f29" },
+          data: barData,
+          emphasis: { scale: 1.15 },
+          markLine: {
+            silent: true, symbol: "none", animation: false,
+            lineStyle: { color: "#c3cbd8", type: "dashed", width: 1 },
+            label: { show: false }, data: [{ xAxis: 0 }]
+          }
+        },
+        {
+          name: "过去10年同期", type: "scatter", z: 3,
+          symbol: "circle", symbolSize: 8,
+          itemStyle: { color: "rgba(118,135,161,.56)", borderColor: "rgba(255,255,255,.92)", borderWidth: 1 },
+          data: dots,
+          emphasis: { scale: 1.5, itemStyle: { color: "#6d7f9b", opacity: 1 } }
+        }
+      ]
+    };
+  }
+
+  function buildCpiSeasonCard(chart) {
+    var card = el("section", "card cpi-season-card");
+    card.dataset.chartId = chart.id;
+
+    var head = el("div", "card-head");
+    head.appendChild(el("div", "card-id", chart.id));
+    var tw = el("div", "card-title-wrap");
+    tw.appendChild(el("h2", "card-title", chart.title));
+    tw.appendChild(el("div", "card-sub", chart.subtitle || ""));
+    head.appendChild(tw);
+    card.appendChild(head);
+
+    var t = CPI_TABLE;
+    var months = (t && t.months) || [];
+    var cur = cpiMonthOf(t) || "";
+
+    var bar = el("div", "em-toolbar cpi-sea-toolbar");
+    var mlab = el("label", "em-month-label");
+    mlab.appendChild(el("span", "", "月份"));
+    var sel = el("select", "pmi-select em-month-select");
+    for (var i = months.length - 1; i >= 0; i--) {
+      var opt = el("option");
+      opt.value = months[i];
+      opt.textContent = months[i];
+      sel.appendChild(opt);
+    }
+    sel.value = cur;
+    mlab.appendChild(sel);
+    bar.appendChild(mlab);
+
+    var legend = el("span", "cpi-sea-legend");
+    legend.innerHTML =
+      '<span class="cpi-lg-item"><span class="cpi-lg-tick"></span>当月环比</span>' +
+      '<span class="cpi-lg-item"><span class="cpi-lg-dot"></span>过去10年同期（同月）</span>';
+    bar.appendChild(legend);
+    bar.appendChild(el("span", "em-unit", "单位：% · 竖杠=当月环比，圆点=过去10年同月"));
+    card.appendChild(bar);
+
+    var chartDiv = el("div", "chart cpi-season-chart");
+    chartDiv.id = "chart-" + chart.id;
+    card.appendChild(chartDiv);
+
+    sel.addEventListener("change", function () { setCpiMonth(sel.value); });
+    onCpiMonth(function (m) {
+      if (sel.value !== m) sel.value = m;
+      var inst = instances.get(chart.id);
+      if (inst) inst.setOption(buildCpiSeasonOption(chart), true);
+    });
+
+    var foot = el("div", "card-foot");
+    foot.appendChild(el("span", "src", "数据来源：" + (chart.source || "—")));
+    if (chart.note) foot.appendChild(el("span", "note", chart.note));
+    if (chart.channel) foot.appendChild(el("span", "channel", chart.channel));
+    var last = t ? t.date : "";
+    foot.appendChild(el("span", "latest num", "最新 " + last));
+    card.dataset.latest = last;
+    card.appendChild(foot);
+    return card;
   }
 
   /* 纯表格卡：与图 13 并排的独立卡片，自己有标题/脚注，不渲染 ECharts。
@@ -2335,7 +3180,7 @@
   }
 
   function buildTableCard(chart) {
-    var card = el("section", "card");
+    var card = el("section", "card ind-card");
     card.dataset.chartId = chart.id;
 
     var head = el("div", "card-head");
@@ -2449,6 +3294,10 @@
     if (isExportProductCountryTable(chart) || isExportCountryProductTable(chart)) return buildExportProductCountryCard(chart);
     if (isPlaceholder(chart)) return buildPlaceholderCard(chart);
     if (isForecastTable(chart)) return buildForecastTableCard(chart);
+    if (isCpiTable(chart)) return buildCpiTableCard(chart);
+    if (isCpiSeason(chart)) return buildCpiSeasonCard(chart);
+    if (isCpiYoyTable(chart)) return buildCpiYoyTableCard(chart);
+    if (isCpiYoyHistory(chart)) return buildCpiYoyHistoryCard(chart);
     if (isTableCard(chart)) return buildTableCard(chart);
     var card = el("section", "card");
     card.dataset.chartId = chart.id;
@@ -2928,7 +3777,11 @@
         if (c.rowKey) {
           // 同一 rowKey 的卡片放进同一行容器（如 60/40 分栏）
           if (!rowWraps[c.rowKey]) {
-            var wrap = el("div", "card-row" + (c.rowKey === "export19" ? " card-row-60-40" : ""));
+            var wrapCls = "card-row";
+            if (c.rowKey === "export19") wrapCls += " card-row-60-40";
+            if (c.rowKey === "cpi22") wrapCls += " card-row-cpi";
+            if (c.rowKey === "cpi24") wrapCls += " card-row-cpi";
+            var wrap = el("div", wrapCls);
             rowWraps[c.rowKey] = wrap;
             sec.appendChild(wrap);
           }
@@ -2990,7 +3843,7 @@
 
     requestAnimationFrame(function () {
       CFG.charts.filter(function (c) { return c.page === pageId; }).forEach(function (c) {
-        if (isTableCard(c) || isPlaceholder(c) || isExportMatrix(c) || isExportProductTable(c) || isExportProductCountryTable(c) || isExportCountryProductTable(c) || isExportCountryTable(c)) return;  // 纯表格卡/占位卡没有图表实例
+        if (isTableCard(c) || isCpiTable(c) || isCpiYoyTable(c) || isPlaceholder(c) || isExportMatrix(c) || isExportProductTable(c) || isExportProductCountryTable(c) || isExportCountryProductTable(c) || isExportCountryTable(c)) return;  // 纯表格卡/占位卡没有图表实例
         var card = document.querySelector('.card[data-chart-id="' + c.id + '"]');
         if (!card) return;
         var inst = instances.get(c.id);

@@ -22,9 +22,13 @@ window.DASHBOARD_CONFIG = {
   pages: [
     { id: "cn-macro", name: "中国宏观", desc: "经济增长、价格与政策脉络",
       children: [
+        { id: "industry", name: "工业利润", desc: "工业企业利润增速与分行业明细" },
+        { id: "inflation", name: "中国通胀", desc: "CPI 分项当月环比与物价走势" },
         { id: "export", name: "出口看板", desc: "产品×国别、分产品、分国别" },
         { id: "forecast", name: "经济预测", desc: "2027 年主要机构预测分布 · 预测时间2026/11" }
       ] },
+    { id: "industry", name: "工业利润", desc: "工业企业利润增速与 35 个行业利润明细", parent: "cn-macro" },
+    { id: "inflation", name: "中国通胀", desc: "CPI 分项当月环比与物价走势", parent: "cn-macro" },
     { id: "export", name: "出口看板", desc: "产品×国别、分产品、分国别", parent: "cn-macro",
       single: true },
     { id: "overseas", name: "海外宏观", desc: "美国及主要经济体增长与结构" },
@@ -84,7 +88,7 @@ window.DASHBOARD_CONFIG = {
     /* ---------------------------------------------------------------- 图 13 */
     {
       id: 13,
-      page: "cn-macro",
+      page: "industry",
       title: "工业企业利润增速与正增长行业占比",
       subtitle: "月度 · 利润总额累计同比与 41 个行业中利润正增长的占比（1-2月合并发布）",
       unit: "%",
@@ -116,11 +120,11 @@ window.DASHBOARD_CONFIG = {
     {
       id: 15,
       order: 13.5,
-      page: "cn-macro",
+      page: "industry",
       title: "工业企业利润",
-      subtitle: "月度 · 金额（最新一期）+ 同比 / 拉动 / 占比（当月、上月及变化，累计口径）",
+      subtitle: "月度 · 金额 + 同比 / 拉动 / 占比（所选月份、上月及变化，累计口径）",
       tableOnly: true,
-      note: "按最新一期展示 36 个主要行业，正红负蓝；两列数值为热力底色，变化为数据条（当月 − 上月）；占比 = 行业累计利润 ÷ 规上工业利润总额；已略去开采辅助、其他采矿、设备修理、废弃资源、其他制造等小类，表格可上下滚动",
+      note: "展示 35 个主要行业，可切换月份；正红负蓝；两列数值为热力底色，变化为数据条（当月 − 上月）；占比 = 行业累计利润 ÷ 规上工业利润总额；已略去开采辅助、其他采矿、设备修理、废弃资源、其他制造等小类",
       source: "国家统计局 / Wind EDB（M0000557 等）",
       channel: "WindPy EDB"
     },
@@ -481,6 +485,45 @@ window.DASHBOARD_CONFIG = {
       note: "按 17 个地区分组出口同比着色（冷蓝=下降，暖红=增长），同一分组内国家同色；" +
         "地图含 84 个国家/地区（说明表 85 国口径，塞浦路斯同属欧盟与中东17国，归入欧盟）；" +
         "中国台湾、中国香港在底图中并入中国区域，其数值以标签单列"
+    },
+
+    /* ---------------------------------------------------- 中国通胀（page: inflation） */
+    {
+      id: 22, page: "inflation", order: 22, title: "CPI 分项当月环比",
+      subtitle: "月度 · 41 个 CPI 分项当月环比，可切换月份",
+      cpiTable: true, rowKey: "cpi22",
+      source: "国家统计局 / Wind EDB（44 个环比代码）",
+      channel: "WindPy EDB",
+      note: "41 项 = CPI、核心CPI、食品/非食品、消费品/服务 + 八大类及细项（不含猪肉/牛肉/羊肉细分项）；" +
+        "红=环比上涨、蓝=环比下跌，底色越深幅度越大；月份可选 2001-01 起（核心CPI 2013-01、食品烟酒及在外餐饮/其他用品及服务 2016-01 起有值）"
+    },
+    {
+      id: 23, page: "inflation", order: 23, title: "CPI 分项环比 vs 过去10年同期",
+      subtitle: "月度 · 黑色竖杠=当月环比，圆点=过去 10 年同月环比（看季节性位置）",
+      cpiSeason: true, rowKey: "cpi22",
+      source: "国家统计局 / Wind EDB（44 个环比代码）",
+      channel: "WindPy EDB",
+      note: "黑色竖杠=所选月当月环比，圆点=过去 10 年同一月份的环比值；" +
+        "圆点分布在竖杠两侧表示当月值高于/低于往年同期；悬停可看各年同期数值、区间与均值；" +
+        "横轴按 96 分位对称取幅，超范围的同期值以边缘三角折叠显示；与左表共用月份"
+    },
+    {
+      id: 24, page: "inflation", order: 24, title: "CPI 分项同比：当月 / 上月 / 变化",
+      subtitle: "月度 · 41 个 CPI 分项同比（当月、上月及变化），可切换月份",
+      cpiYoyTable: true, rowKey: "cpi24",
+      source: "国家统计局 / Wind EDB（44 个同比代码）",
+      channel: "WindPy EDB",
+      note: "41 项同左表口径；当月/上月两列共用同一红蓝热力色阶（红=同比上涨、蓝=同比下跌），" +
+        "变化=当月同比−上月同比（以数据条表示，正红负蓝）；与第一行表格共用所选月份"
+    },
+    {
+      id: 25, page: "inflation", order: 25, title: "CPI 分项同比走势",
+      subtitle: "月度 · 单选分项查看同比历史（自该项有数据首月起，可拖动缩放）",
+      cpiYoyHistory: true, rowKey: "cpi24",
+      source: "国家统计局 / Wind EDB（44 个同比代码）",
+      channel: "WindPy EDB",
+      note: "下拉可按「总量与主要分类 / 八大类」切换分项；曲线为该分项当月同比历史，" +
+        "虚线为 0 轴；核心CPI 自 2013-01、食品烟酒及在外餐饮/其他用品及服务自 2016-01 起有数据"
     }
   ]
 };
